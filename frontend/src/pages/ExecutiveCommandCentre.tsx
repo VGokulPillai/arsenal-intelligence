@@ -834,58 +834,76 @@ export default function ExecutiveCommandCentre() {
         </div>
       </div>
 
-      {/* ═══ BOTTOM: Alex Morgan + Ask Arsenal ═══ */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <motion.div {...fadeUp} className={`${GLASS} p-4 relative overflow-hidden cursor-pointer ${GLASS_HOVER}`}
-          onClick={() => navigate("/supporter/AFC-100482")}>
-          <div className={GOLD_LINE} />
-          <div className="flex items-center gap-4">
-            <div className="relative shrink-0">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#C5A55A] to-[#9C824A] flex items-center justify-center shadow-lg shadow-[#9C824A]/20">
-                <UserCircle className="w-6 h-6 text-white" />
-              </div>
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber-500 flex items-center justify-center"><Star className="w-2.5 h-2.5 text-white" /></span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-bold text-white">Alex Morgan</h3>
-                <span className="text-[8px] px-1.5 py-0.5 rounded-full bg-[#9C824A]/15 border border-[#9C824A]/25 text-[#C5A55A] font-mono">AFC-100482</span>
-                <span className="text-[8px] px-1.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/15 text-amber-400">At Risk · 68/100</span>
-              </div>
-              <p className="text-[10px] text-white/35 mt-0.5">Gold Member · Block 26, Clock End · Attendance 12→8 (declining)</p>
-              <div className="flex items-center gap-4 mt-1.5">
-                <span className="text-[9px] text-white/25">Lifetime: <span className="text-white/50 font-mono">£12,480</span></span>
-                <span className="text-[9px] text-white/25">Season Retail: <span className="text-white/50 font-mono">£420</span></span>
-                <span className="text-[9px] text-white/25">Cases: <span className="text-rose-400/80 font-mono">1 open</span></span>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-white/15" />
+      {/* ═══ GOLDEN SUPPORTERS AT RISK ═══ */}
+      <motion.div {...fadeUp} className={`${GLASS} p-4 relative overflow-hidden`}>
+        <div className={GOLD_LINE} />
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2 text-[10px] text-white/35 uppercase tracking-widest">
+            <Star className="w-3.5 h-3.5 text-arsenal-gold" /> Golden Supporters — Priority Review
           </div>
-        </motion.div>
+          <button onClick={() => navigate("/supporter-engagement")} className="text-[9px] text-white/25 hover:text-white/50 flex items-center gap-0.5 transition-colors">
+            View All <ChevronRight className="w-2.5 h-2.5" />
+          </button>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { id: "AFC-100482", name: "Alex Morgan", tier: "Gold", block: "Block 26", risk: 68, att: "6/8", spend: "£12,480", cases: 1, segment: "Lapsing", accent: "#F59E0B" },
+            { id: "AFC-100156", name: "Sarah Patel", tier: "Gold", block: "Block 40", risk: 72, att: "5/8", spend: "£8,640", cases: 0, segment: "Lapsing", accent: "#EF4444" },
+            { id: "AFC-100003", name: "David Thompson", tier: "Platinum", block: "Block 15", risk: 15, att: "8/8", spend: "£32,400", cases: 0, segment: "Loyal", accent: "#10B981" },
+            { id: "AFC-100521", name: "Priya Sharma", tier: "Platinum", block: "Block 92", risk: 22, att: "4/8", spend: "£18,200", cases: 0, segment: "Corporate", accent: "#3B82F6" },
+          ].map((s) => (
+            <div key={s.id}
+              className={`p-3 rounded-xl bg-white/[0.03] border border-white/[0.05] ${GLASS_HOVER} cursor-pointer group`}
+              onClick={() => navigate(`/supporter/${s.id}`)}>
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: `${s.accent}20`, border: `1px solid ${s.accent}30` }}>
+                  <UserCircle className="w-4 h-4" style={{ color: s.accent }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] font-semibold text-white truncate">{s.name}</p>
+                  <p className="text-[8px] text-white/30 font-mono">{s.id}</p>
+                </div>
+                <ChevronRight className="w-3 h-3 text-white/10 group-hover:text-white/30 transition-colors" />
+              </div>
+              <div className="flex flex-wrap gap-1 mb-2">
+                <span className="text-[7px] px-1.5 py-0.5 rounded-full bg-white/5 border border-white/8 text-white/40">{s.tier}</span>
+                <span className="text-[7px] px-1.5 py-0.5 rounded-full text-white/40" style={{ background: `${s.accent}10`, borderColor: `${s.accent}20`, borderWidth: 1, borderStyle: "solid" }}>{s.segment}</span>
+                <span className="text-[7px] px-1.5 py-0.5 rounded-full bg-white/5 border border-white/8 text-white/40">{s.block}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-1 text-center">
+                <div><p className="text-[7px] text-white/20">Risk</p><p className={`text-[10px] font-mono font-bold ${s.risk > 60 ? "text-amber-400" : s.risk > 40 ? "text-white/60" : "text-emerald-400"}`}>{s.risk}</p></div>
+                <div><p className="text-[7px] text-white/20">Att.</p><p className="text-[10px] font-mono text-white/60">{s.att}</p></div>
+                <div><p className="text-[7px] text-white/20">Lifetime</p><p className="text-[10px] font-mono text-white/60">{s.spend}</p></div>
+              </div>
+              {s.cases > 0 && <div className="mt-2 text-[8px] text-rose-400/70 flex items-center gap-1"><AlertTriangle className="w-2.5 h-2.5" />{s.cases} open case</div>}
+            </div>
+          ))}
+        </div>
+      </motion.div>
 
-        <motion.div {...fadeUp} className={`${GLASS} p-4 relative overflow-hidden`}>
-          <div className="absolute -right-24 -top-24 w-48 h-48 bg-arsenal-red/5 rounded-full blur-3xl pointer-events-none" />
-          <div className={GLOW_LINE} />
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="p-2 rounded-lg bg-arsenal-red/8"><Sparkles className="w-4 h-4 text-arsenal-gold" /></div>
-              <div>
-                <h3 className="text-xs font-semibold text-white">Ask Arsenal</h3>
-                <p className="text-[9px] text-white/25">Genie-powered intelligence</p>
-              </div>
+      {/* ═══ ASK ARSENAL — 4 GENIE AGENTS ═══ */}
+      <motion.div {...fadeUp} className={`${GLASS} p-4 relative overflow-hidden`}>
+        <div className="absolute -right-24 -top-24 w-48 h-48 bg-arsenal-red/5 rounded-full blur-3xl pointer-events-none" />
+        <div className={GLOW_LINE} />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="p-2 rounded-lg bg-arsenal-red/8"><Sparkles className="w-4 h-4 text-arsenal-gold" /></div>
+            <div>
+              <h3 className="text-xs font-semibold text-white">Ask Arsenal — 4 Specialized Genie Agents</h3>
+              <p className="text-[9px] text-white/25">Supporter Intelligence · Matchday Ops · Commercial · Football Analytics</p>
             </div>
-            <form onSubmit={handleAsk} className="flex gap-2 flex-1">
-              <div className="relative flex-1">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-white/15" />
-                <input type="text" value={query} onChange={e => setQuery(e.target.value)} placeholder="Why is ticket utilisation declining in Clock End?" className="w-full pl-8 pr-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06] text-white text-[11px] placeholder-white/12 focus:outline-none focus:border-arsenal-red/30 transition-all backdrop-blur-xl" />
-              </div>
-              <button type="submit" className="px-3 py-2 rounded-lg bg-arsenal-red/70 hover:bg-arsenal-red text-white text-[11px] font-semibold flex items-center gap-1 transition-colors backdrop-blur-xl">
-                Ask <ArrowRight className="w-3 h-3" />
-              </button>
-            </form>
           </div>
-        </motion.div>
-      </div>
+          <form onSubmit={handleAsk} className="flex gap-2 flex-1">
+            <div className="relative flex-1">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-white/15" />
+              <input type="text" value={query} onChange={e => setQuery(e.target.value)} placeholder="Why is ticket utilisation declining in Clock End?" className="w-full pl-8 pr-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06] text-white text-[11px] placeholder-white/12 focus:outline-none focus:border-arsenal-red/30 transition-all backdrop-blur-xl" />
+            </div>
+            <button type="submit" className="px-3 py-2 rounded-lg bg-arsenal-red/70 hover:bg-arsenal-red text-white text-[11px] font-semibold flex items-center gap-1 transition-colors backdrop-blur-xl">
+              Ask <ArrowRight className="w-3 h-3" />
+            </button>
+          </form>
+        </div>
+      </motion.div>
     </div>
   );
 }

@@ -1040,6 +1040,66 @@ MATCH_ATTENDANCE_DATA = {
         {"fixture_id": "FIX-2627-11", "opponent": "Newcastle United", "date": "2027-01-03", "attended": None},
         {"fixture_id": "FIX-2627-12", "opponent": "Manchester United", "date": "2027-01-17", "attended": None},
     ],
+    # --- Sarah Patel: weekend-goer, misses midweek (5 of 8 attended) ---
+    "AFC-100156": [
+        {"fixture_id": "FIX-2627-01", "opponent": "Wolverhampton Wanderers", "date": "2026-08-15", "attended": True},
+        {"fixture_id": "FIX-2627-02", "opponent": "Aston Villa", "date": "2026-08-29", "attended": True},
+        {"fixture_id": "FIX-2627-03", "opponent": "PSG", "date": "2026-09-17", "attended": False},  # midweek CL
+        {"fixture_id": "FIX-2627-04", "opponent": "Brighton & Hove Albion", "date": "2026-09-26", "attended": True},
+        {"fixture_id": "FIX-2627-05", "opponent": "Southampton", "date": "2026-10-17", "attended": False},  # midweek
+        {"fixture_id": "FIX-2627-06", "opponent": "Tottenham Hotspur", "date": "2026-11-07", "attended": True},
+        {"fixture_id": "FIX-2627-07", "opponent": "Chelsea", "date": "2026-11-21", "attended": True},
+        {"fixture_id": "FIX-2627-08", "opponent": "Everton", "date": "2026-12-02", "attended": False},  # midweek
+        {"fixture_id": "FIX-2627-09", "opponent": "West Ham United", "date": "2026-12-14", "attended": None},
+        {"fixture_id": "FIX-2627-10", "opponent": "Real Madrid", "date": "2026-12-22", "attended": None},
+        {"fixture_id": "FIX-2627-11", "opponent": "Newcastle United", "date": "2027-01-03", "attended": None},
+        {"fixture_id": "FIX-2627-12", "opponent": "Manchester United", "date": "2027-01-17", "attended": None},
+    ],
+    # --- David Thompson: Platinum loyalist, never misses (8 of 8 attended) ---
+    "AFC-100003": [
+        {"fixture_id": "FIX-2627-01", "opponent": "Wolverhampton Wanderers", "date": "2026-08-15", "attended": True},
+        {"fixture_id": "FIX-2627-02", "opponent": "Aston Villa", "date": "2026-08-29", "attended": True},
+        {"fixture_id": "FIX-2627-03", "opponent": "PSG", "date": "2026-09-17", "attended": True},
+        {"fixture_id": "FIX-2627-04", "opponent": "Brighton & Hove Albion", "date": "2026-09-26", "attended": True},
+        {"fixture_id": "FIX-2627-05", "opponent": "Southampton", "date": "2026-10-17", "attended": True},
+        {"fixture_id": "FIX-2627-06", "opponent": "Tottenham Hotspur", "date": "2026-11-07", "attended": True},
+        {"fixture_id": "FIX-2627-07", "opponent": "Chelsea", "date": "2026-11-21", "attended": True},
+        {"fixture_id": "FIX-2627-08", "opponent": "Everton", "date": "2026-12-02", "attended": True},
+        {"fixture_id": "FIX-2627-09", "opponent": "West Ham United", "date": "2026-12-14", "attended": None},
+        {"fixture_id": "FIX-2627-10", "opponent": "Real Madrid", "date": "2026-12-22", "attended": None},
+        {"fixture_id": "FIX-2627-11", "opponent": "Newcastle United", "date": "2027-01-03", "attended": None},
+        {"fixture_id": "FIX-2627-12", "opponent": "Manchester United", "date": "2027-01-17", "attended": None},
+    ],
+    # --- Marcus Johnson: Clock End regular, missed only Brighton (7 of 8 attended) ---
+    "AFC-100410": [
+        {"fixture_id": "FIX-2627-01", "opponent": "Wolverhampton Wanderers", "date": "2026-08-15", "attended": True},
+        {"fixture_id": "FIX-2627-02", "opponent": "Aston Villa", "date": "2026-08-29", "attended": True},
+        {"fixture_id": "FIX-2627-03", "opponent": "PSG", "date": "2026-09-17", "attended": True},
+        {"fixture_id": "FIX-2627-04", "opponent": "Brighton & Hove Albion", "date": "2026-09-26", "attended": False},  # only miss
+        {"fixture_id": "FIX-2627-05", "opponent": "Southampton", "date": "2026-10-17", "attended": True},
+        {"fixture_id": "FIX-2627-06", "opponent": "Tottenham Hotspur", "date": "2026-11-07", "attended": True},
+        {"fixture_id": "FIX-2627-07", "opponent": "Chelsea", "date": "2026-11-21", "attended": True},
+        {"fixture_id": "FIX-2627-08", "opponent": "Everton", "date": "2026-12-02", "attended": True},
+        {"fixture_id": "FIX-2627-09", "opponent": "West Ham United", "date": "2026-12-14", "attended": None},
+        {"fixture_id": "FIX-2627-10", "opponent": "Real Madrid", "date": "2026-12-22", "attended": None},
+        {"fixture_id": "FIX-2627-11", "opponent": "Newcastle United", "date": "2027-01-03", "attended": None},
+        {"fixture_id": "FIX-2627-12", "opponent": "Manchester United", "date": "2027-01-17", "attended": None},
+    ],
+    # --- Priya Sharma: big-game supporter only (4 of 8 attended) ---
+    "AFC-100521": [
+        {"fixture_id": "FIX-2627-01", "opponent": "Wolverhampton Wanderers", "date": "2026-08-15", "attended": True},  # season opener
+        {"fixture_id": "FIX-2627-02", "opponent": "Aston Villa", "date": "2026-08-29", "attended": False},
+        {"fixture_id": "FIX-2627-03", "opponent": "PSG", "date": "2026-09-17", "attended": True},  # CL night
+        {"fixture_id": "FIX-2627-04", "opponent": "Brighton & Hove Albion", "date": "2026-09-26", "attended": False},
+        {"fixture_id": "FIX-2627-05", "opponent": "Southampton", "date": "2026-10-17", "attended": False},
+        {"fixture_id": "FIX-2627-06", "opponent": "Tottenham Hotspur", "date": "2026-11-07", "attended": True},  # NLD
+        {"fixture_id": "FIX-2627-07", "opponent": "Chelsea", "date": "2026-11-21", "attended": True},  # derby
+        {"fixture_id": "FIX-2627-08", "opponent": "Everton", "date": "2026-12-02", "attended": False},
+        {"fixture_id": "FIX-2627-09", "opponent": "West Ham United", "date": "2026-12-14", "attended": None},
+        {"fixture_id": "FIX-2627-10", "opponent": "Real Madrid", "date": "2026-12-22", "attended": None},
+        {"fixture_id": "FIX-2627-11", "opponent": "Newcastle United", "date": "2027-01-03", "attended": None},
+        {"fixture_id": "FIX-2627-12", "opponent": "Manchester United", "date": "2027-01-17", "attended": None},
+    ],
 }
 
 # Alex attended 6 of 8 played → 75% rate; but 8 of 12 total. Season includes
@@ -1119,6 +1179,209 @@ RETAIL_TRANSACTIONS = {
             "payment_method": "contactless",
         },
     ],
+    # --- Sarah Patel: family-focused purchases (~£215) ---
+    "AFC-100156": [
+        {
+            "transaction_id": "RTX-156-001",
+            "date": "2026-11-01",
+            "items": [
+                {"sku": "ARS-HM-KIT-JNR", "description": "Arsenal 2026/27 Home Kit — Junior", "quantity": 2, "price": 55.00},
+            ],
+            "total": 110.00,
+            "channel": "online_store",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-156-002",
+            "date": "2026-11-07",
+            "items": [
+                {"sku": "ARS-FOOD-FAM", "description": "Family Matchday Meal Deal (2 Adults + 2 Kids)", "quantity": 1, "price": 48.00},
+            ],
+            "total": 48.00,
+            "channel": "in_stadium",
+            "payment_method": "contactless",
+        },
+        {
+            "transaction_id": "RTX-156-003",
+            "date": "2026-10-12",
+            "items": [
+                {"sku": "ARS-BAG-TOTE-26", "description": "Arsenal Canvas Tote Bag", "quantity": 1, "price": 18.00},
+                {"sku": "ARS-KEY-CREST", "description": "Arsenal Crest Keyring", "quantity": 1, "price": 8.00},
+                {"sku": "ARS-MUG-HOME-26", "description": "Arsenal Home Kit Mug 2026/27", "quantity": 1, "price": 9.00},
+            ],
+            "total": 35.00,
+            "channel": "online_store",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-156-004",
+            "date": "2026-09-26",
+            "items": [
+                {"sku": "ARS-PRG-COLL-26", "description": "Matchday Programme Collection Pack (4 Issues)", "quantity": 1, "price": 15.00},
+                {"sku": "ARS-PRG-BIND-26", "description": "Programme Binder 2026/27 Season", "quantity": 1, "price": 7.00},
+            ],
+            "total": 22.00,
+            "channel": "in_stadium",
+            "payment_method": "contactless",
+        },
+    ],
+    # --- David Thompson: big spender, hospitality & premium (~£760) ---
+    "AFC-100003": [
+        {
+            "transaction_id": "RTX-003-001",
+            "date": "2026-08-15",
+            "items": [
+                {"sku": "ARS-HM-KIT-26", "description": "Arsenal 2026/27 Home Kit", "quantity": 1, "price": 80.00},
+            ],
+            "total": 80.00,
+            "channel": "in_stadium",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-003-002",
+            "date": "2026-08-29",
+            "items": [
+                {"sku": "ARS-TRN-TOP-26", "description": "Arsenal 2026/27 Training Top", "quantity": 1, "price": 55.00},
+                {"sku": "ARS-TRN-PNT-26", "description": "Arsenal 2026/27 Training Pants", "quantity": 1, "price": 40.00},
+                {"sku": "ARS-TRN-JKT-26", "description": "Arsenal 2026/27 Anthem Jacket", "quantity": 1, "price": 25.00},
+            ],
+            "total": 120.00,
+            "channel": "in_stadium",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-003-003",
+            "date": "2026-09-10",
+            "items": [
+                {"sku": "ARS-HOSP-UCL-PSG", "description": "Champions League Hospitality Upgrade vs PSG", "quantity": 1, "price": 250.00},
+            ],
+            "total": 250.00,
+            "channel": "box_office",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-003-004",
+            "date": "2026-11-07",
+            "items": [
+                {"sku": "ARS-HOSP-PL-NLD", "description": "North London Derby Premium Hospitality Package", "quantity": 1, "price": 180.00},
+            ],
+            "total": 180.00,
+            "channel": "box_office",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-003-005",
+            "date": "2026-11-28",
+            "items": [
+                {"sku": "ARS-GIFT-HAMPER", "description": "Arsenal Premium Gift Hamper", "quantity": 1, "price": 65.00},
+                {"sku": "ARS-GIFT-WRAP", "description": "Arsenal Gift Wrap Service", "quantity": 1, "price": 5.00},
+                {"sku": "ARS-HIST-BOOK-26", "description": "Arsenal — The Official Season Review Book", "quantity": 1, "price": 25.00},
+            ],
+            "total": 95.00,
+            "channel": "online_store",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-003-006",
+            "date": "2026-09-17",
+            "items": [
+                {"sku": "ARS-UCL-SCF-PSG", "description": "Champions League Match Scarf — Arsenal vs PSG", "quantity": 1, "price": 35.00},
+            ],
+            "total": 35.00,
+            "channel": "in_stadium",
+            "payment_method": "contactless",
+        },
+    ],
+    # --- Marcus Johnson: modest Red-tier spender (~£127) ---
+    "AFC-100410": [
+        {
+            "transaction_id": "RTX-410-001",
+            "date": "2026-08-15",
+            "items": [
+                {"sku": "ARS-HM-KIT-26", "description": "Arsenal 2026/27 Home Kit", "quantity": 1, "price": 80.00},
+            ],
+            "total": 80.00,
+            "channel": "in_stadium",
+            "payment_method": "contactless",
+        },
+        {
+            "transaction_id": "RTX-410-002",
+            "date": "2026-11-07",
+            "items": [
+                {"sku": "ARS-FOOD-PIE", "description": "Matchday Pie & Pint Combo", "quantity": 2, "price": 14.50},
+                {"sku": "ARS-FOOD-TEA", "description": "Hot Tea", "quantity": 1, "price": 3.00},
+            ],
+            "total": 32.00,
+            "channel": "in_stadium",
+            "payment_method": "contactless",
+        },
+        {
+            "transaction_id": "RTX-410-003",
+            "date": "2026-09-17",
+            "items": [
+                {"sku": "ARS-PIN-UCL-26", "description": "Champions League 2026/27 Pin Badge", "quantity": 1, "price": 8.00},
+                {"sku": "ARS-PIN-CREST", "description": "Arsenal Crest Enamel Pin", "quantity": 1, "price": 7.00},
+            ],
+            "total": 15.00,
+            "channel": "in_stadium",
+            "payment_method": "contactless",
+        },
+    ],
+    # --- Priya Sharma: premium / corporate buyer (~£570) ---
+    "AFC-100521": [
+        {
+            "transaction_id": "RTX-521-001",
+            "date": "2026-11-21",
+            "items": [
+                {"sku": "ARS-SCF-CASH-26", "description": "Arsenal Luxury Cashmere Scarf — Limited Edition", "quantity": 1, "price": 85.00},
+            ],
+            "total": 85.00,
+            "channel": "in_stadium",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-521-002",
+            "date": "2026-10-05",
+            "items": [
+                {"sku": "ARS-TRN-JKT-LTD", "description": "Arsenal Limited Edition Training Jacket", "quantity": 1, "price": 145.00},
+            ],
+            "total": 145.00,
+            "channel": "online_store",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-521-003",
+            "date": "2026-09-17",
+            "items": [
+                {"sku": "ARS-WINE-PREM-26", "description": "Arsenal Premium Matchday Wine Selection (2 Bottles)", "quantity": 1, "price": 65.00},
+            ],
+            "total": 65.00,
+            "channel": "in_stadium",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-521-004",
+            "date": "2026-11-15",
+            "items": [
+                {"sku": "ARS-CORP-GIFT-SET", "description": "Arsenal Corporate Gift Set — Executive Collection", "quantity": 1, "price": 120.00},
+                {"sku": "ARS-CORP-PEN-SET", "description": "Arsenal Engraved Pen & Cufflinks Set", "quantity": 1, "price": 60.00},
+            ],
+            "total": 180.00,
+            "channel": "online_store",
+            "payment_method": "credit_card",
+        },
+        {
+            "transaction_id": "RTX-521-005",
+            "date": "2026-08-15",
+            "items": [
+                {"sku": "ARS-HM-KIT-26", "description": "Arsenal 2026/27 Home Kit", "quantity": 1, "price": 80.00},
+                {"sku": "ARS-PRINT-CUST", "description": "Custom Shirt Printing — SHARMA", "quantity": 1, "price": 15.00},
+            ],
+            "total": 95.00,
+            "channel": "in_stadium",
+            "payment_method": "credit_card",
+        },
+    ],
 }
 
 # Season total for Alex: 85 + 21 + 0 + 47 + 95 + 93 = £341
@@ -1151,6 +1414,91 @@ MEMBERSHIP_HISTORY = {
         {"season": "2024/25", "tier": "Gold", "renewed": True, "spend": 840},
         {"season": "2025/26", "tier": "Gold", "renewed": True, "spend": 880},
         {"season": "2026/27", "tier": "Gold", "renewed": None, "spend": 420},  # current — pending renewal
+    ],
+    # --- Sarah Patel: 15 seasons, Silver → Gold (since 2012/13) ---
+    "AFC-100156": [
+        {"season": "2012/13", "tier": "Silver", "renewed": True, "spend": 280},
+        {"season": "2013/14", "tier": "Silver", "renewed": True, "spend": 310},
+        {"season": "2014/15", "tier": "Silver", "renewed": True, "spend": 340},
+        {"season": "2015/16", "tier": "Gold", "renewed": True, "spend": 420},
+        {"season": "2016/17", "tier": "Gold", "renewed": True, "spend": 440},
+        {"season": "2017/18", "tier": "Gold", "renewed": True, "spend": 480},
+        {"season": "2018/19", "tier": "Gold", "renewed": True, "spend": 510},
+        {"season": "2019/20", "tier": "Gold", "renewed": True, "spend": 380},  # COVID-impacted
+        {"season": "2020/21", "tier": "Gold", "renewed": True, "spend": 260},  # COVID-impacted
+        {"season": "2021/22", "tier": "Gold", "renewed": True, "spend": 520},
+        {"season": "2022/23", "tier": "Gold", "renewed": True, "spend": 560},
+        {"season": "2023/24", "tier": "Gold", "renewed": True, "spend": 590},
+        {"season": "2024/25", "tier": "Gold", "renewed": True, "spend": 620},
+        {"season": "2025/26", "tier": "Gold", "renewed": True, "spend": 640},
+        {"season": "2026/27", "tier": "Gold", "renewed": None, "spend": 310},  # current — pending renewal
+    ],
+    # --- David Thompson: 28 seasons, Silver → Gold → Platinum (since 1999/00) ---
+    "AFC-100003": [
+        {"season": "1999/00", "tier": "Silver", "renewed": True, "spend": 220},
+        {"season": "2000/01", "tier": "Silver", "renewed": True, "spend": 240},
+        {"season": "2001/02", "tier": "Silver", "renewed": True, "spend": 260},
+        {"season": "2002/03", "tier": "Silver", "renewed": True, "spend": 280},
+        {"season": "2003/04", "tier": "Gold", "renewed": True, "spend": 450},
+        {"season": "2004/05", "tier": "Gold", "renewed": True, "spend": 480},
+        {"season": "2005/06", "tier": "Gold", "renewed": True, "spend": 510},
+        {"season": "2006/07", "tier": "Gold", "renewed": True, "spend": 540},
+        {"season": "2007/08", "tier": "Gold", "renewed": True, "spend": 580},
+        {"season": "2008/09", "tier": "Gold", "renewed": True, "spend": 620},
+        {"season": "2009/10", "tier": "Gold", "renewed": True, "spend": 660},
+        {"season": "2010/11", "tier": "Platinum", "renewed": True, "spend": 820},
+        {"season": "2011/12", "tier": "Platinum", "renewed": True, "spend": 850},
+        {"season": "2012/13", "tier": "Platinum", "renewed": True, "spend": 880},
+        {"season": "2013/14", "tier": "Platinum", "renewed": True, "spend": 920},
+        {"season": "2014/15", "tier": "Platinum", "renewed": True, "spend": 960},
+        {"season": "2015/16", "tier": "Platinum", "renewed": True, "spend": 980},
+        {"season": "2016/17", "tier": "Platinum", "renewed": True, "spend": 1020},
+        {"season": "2017/18", "tier": "Platinum", "renewed": True, "spend": 1060},
+        {"season": "2018/19", "tier": "Platinum", "renewed": True, "spend": 1100},
+        {"season": "2019/20", "tier": "Platinum", "renewed": True, "spend": 780},  # COVID-impacted
+        {"season": "2020/21", "tier": "Platinum", "renewed": True, "spend": 540},  # COVID-impacted
+        {"season": "2021/22", "tier": "Platinum", "renewed": True, "spend": 1080},
+        {"season": "2022/23", "tier": "Platinum", "renewed": True, "spend": 1120},
+        {"season": "2023/24", "tier": "Platinum", "renewed": True, "spend": 1160},
+        {"season": "2024/25", "tier": "Platinum", "renewed": True, "spend": 1200},
+        {"season": "2025/26", "tier": "Platinum", "renewed": True, "spend": 1240},
+        {"season": "2026/27", "tier": "Platinum", "renewed": None, "spend": 1250},  # current — pending renewal
+    ],
+    # --- Marcus Johnson: 11 seasons, always Red tier (since 2016/17) ---
+    "AFC-100410": [
+        {"season": "2016/17", "tier": "Red", "renewed": True, "spend": 200},
+        {"season": "2017/18", "tier": "Red", "renewed": True, "spend": 220},
+        {"season": "2018/19", "tier": "Red", "renewed": True, "spend": 240},
+        {"season": "2019/20", "tier": "Red", "renewed": True, "spend": 180},  # COVID-impacted
+        {"season": "2020/21", "tier": "Red", "renewed": True, "spend": 140},  # COVID-impacted
+        {"season": "2021/22", "tier": "Red", "renewed": True, "spend": 260},
+        {"season": "2022/23", "tier": "Red", "renewed": True, "spend": 280},
+        {"season": "2023/24", "tier": "Red", "renewed": True, "spend": 310},
+        {"season": "2024/25", "tier": "Red", "renewed": True, "spend": 330},
+        {"season": "2025/26", "tier": "Red", "renewed": True, "spend": 350},
+        {"season": "2026/27", "tier": "Red", "renewed": None, "spend": 127},  # current — pending renewal
+    ],
+    # --- Priya Sharma: 19 seasons, Gold → Platinum (since 2008/09) ---
+    "AFC-100521": [
+        {"season": "2008/09", "tier": "Gold", "renewed": True, "spend": 480},
+        {"season": "2009/10", "tier": "Gold", "renewed": True, "spend": 520},
+        {"season": "2010/11", "tier": "Gold", "renewed": True, "spend": 560},
+        {"season": "2011/12", "tier": "Gold", "renewed": True, "spend": 600},
+        {"season": "2012/13", "tier": "Gold", "renewed": True, "spend": 640},
+        {"season": "2013/14", "tier": "Platinum", "renewed": True, "spend": 920},
+        {"season": "2014/15", "tier": "Platinum", "renewed": True, "spend": 960},
+        {"season": "2015/16", "tier": "Platinum", "renewed": True, "spend": 1000},
+        {"season": "2016/17", "tier": "Platinum", "renewed": True, "spend": 1040},
+        {"season": "2017/18", "tier": "Platinum", "renewed": True, "spend": 1080},
+        {"season": "2018/19", "tier": "Platinum", "renewed": True, "spend": 1120},
+        {"season": "2019/20", "tier": "Platinum", "renewed": True, "spend": 780},  # COVID-impacted
+        {"season": "2020/21", "tier": "Platinum", "renewed": True, "spend": 540},  # COVID-impacted
+        {"season": "2021/22", "tier": "Platinum", "renewed": True, "spend": 1160},
+        {"season": "2022/23", "tier": "Platinum", "renewed": True, "spend": 1240},
+        {"season": "2023/24", "tier": "Platinum", "renewed": True, "spend": 1300},
+        {"season": "2024/25", "tier": "Platinum", "renewed": True, "spend": 1360},
+        {"season": "2025/26", "tier": "Platinum", "renewed": True, "spend": 1400},
+        {"season": "2026/27", "tier": "Platinum", "renewed": None, "spend": 570},  # current — pending renewal
     ],
 }
 
