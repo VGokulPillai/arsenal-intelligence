@@ -38,6 +38,24 @@ interface StandingRow {
   all: { played: number; win: number; draw: number; lose: number; goals: { for: number; against: number } };
 }
 interface SquadPlayer { id: number; name: string; position: string; photo: string; number?: number; }
+interface SupporterData {
+  golden_supporter_id: string; name: string; membership_tier: string; member_since: number;
+  lifetime_spend: number; attendance_last_12: number; attendance_trend: string;
+  retail_spend_season: number; digital_engagement: string; risk_score: number;
+  segment: string; fan_group?: string; stand?: string; renewal_due_days: number;
+  unresolved_cases: number; email_consent: boolean; sms_consent: boolean;
+}
+interface SupporterDot {
+  id: string; name: string; tier: string; segment: string; x: number; y: number;
+  color: string; riskScore: number; spend: number; attendance: number;
+  fanGroup?: string; stand?: string;
+}
+interface SupporterProfile {
+  supporter: SupporterData;
+  identity_mapping?: { golden_supporter_id: string; name: string; source_ids: Record<string, { id: string; name_as_stored: string }> };
+  retail_transactions?: Array<{ transaction_id: string; date: string; items: Array<{ description: string; price: number }>; total: number; channel: string }>;
+  seat_assignment?: { section: string; block: string; row: string; seat: string; gate: string };
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
 /*  DESIGN TOKENS                                                             */
@@ -157,6 +175,29 @@ const fadeUp = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, 
 const stagger = { animate: { transition: { staggerChildren: 0.06 } } };
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
+/*  SUPPORTER DOT HELPERS                                                     */
+/* ═══════════════════════════════════════════════════════════════════════════ */
+
+function simpleHash(str: string): number {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+  return Math.abs(h);
+}
+
+const TIER_DOT_COLORS: Record<string, string> = {
+  Platinum: "#C5A55A", Gold: "#DAA520", Silver: "#C0C0C0",
+  Red: "#EF0107", Bronze: "#CD7F32", Digital: "#3B82F6",
+};
+
+const SOURCE_ICONS: Record<string, { emoji: string; label: string; color: string }> = {
+  ticketmaster: { emoji: "🎫", label: "Ticketmaster", color: "#1DB954" },
+  retail: { emoji: "🛍️", label: "Retail POS", color: "#F59E0B" },
+  membership: { emoji: "💳", label: "Membership CRM", color: "#3B82F6" },
+  digital: { emoji: "📱", label: "Digital App", color: "#8B5CF6" },
+  crm: { emoji: "🗂️", label: "Salesforce CRM", color: "#00A1E0" },
+};
+
+/* ═══════════════════════════════════════════════════════════════════════════ */
 /*  EMIRATES STADIUM — TRUE OVAL LAYOUT (matches official seating plan)       */
 /*                                                                            */
 /*  4 concentric tiers:                                                       */
@@ -266,7 +307,47 @@ function tierBaseColor(tier: "lower" | "club" | "upper") {
   return "#C02020";
 }
 
-function EmiratesStadium({ onBlockClick }: { onBlockClick?: (block: number | string) => void }) {
+function computeSupporterDots(supporters: SupporterData[]): SupporterDot[] {
+  const standAngles: Record<string, { from: number; to: number }> = {
+    "North Bank": { from: 55, to: 125 },
+    "East Stand": { from: 150, to: 210 },
+    "Clock End": { from: 235, to: 305 },
+    "West Stand": { from: 5, to: 35 },
+  };
+  return supporters
+    .filter(s => s.stand && s.stand !== "Digital")
+    .map(s => {
+      const h = simpleHash(s.golden_supporter_id);
+      const isClub = s.fan_group === "Club Level Members";
+      const range = isClub ? null : standAngles[s.stand!];
+      if (!range && !isClub) return null;
+      const angle = isClub
+        ? 50 + (h % 1000) / 1000 * 260
+        : range!.from + (h % 1000) / 1000 * (range!.to - range!.from);
+      const tier: "lower" | "club" = isClub ? "club" : "lower";
+      const { iRx, iRy, oRx, oRy } = tierRadii(tier);
+      const rFrac = 0.2 + ((h >> 10) % 100) / 170;
+      const rx = iRx + (oRx - iRx) * rFrac;
+      const ry = iRy + (oRy - iRy) * rFrac;
+      const pos = eP(rx, ry, angle % 360);
+      return {
+        id: s.golden_supporter_id, name: s.name, tier: s.membership_tier,
+        segment: s.segment, x: pos.x, y: pos.y,
+        color: TIER_DOT_COLORS[s.membership_tier] || "#666",
+        riskScore: s.risk_score, spend: s.lifetime_spend,
+        attendance: s.attendance_last_12, fanGroup: s.fan_group, stand: s.stand,
+      };
+    })
+    .filter(Boolean) as SupporterDot[];
+}
+
+function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hoveredDot, setHoveredDot }: {
+  onBlockClick?: (block: number | string) => void;
+  supporterDots?: SupporterDot[];
+  onSupporterClick?: (dot: SupporterDot) => void;
+  hoveredDot?: SupporterDot | null;
+  setHoveredDot?: (dot: SupporterDot | null) => void;
+}) {
   const [hovered, setHovered] = useState<BlockDef | null>(null);
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
 
@@ -370,6 +451,42 @@ function EmiratesStadium({ onBlockClick }: { onBlockClick?: (block: number | str
         <text x={CX} y={CY - 5} textAnchor="middle" fill="rgba(255,255,255,0.06)" fontSize="16" fontWeight="800" letterSpacing="6">EMIRATES</text>
         <text x={CX} y={CY + 10} textAnchor="middle" fill="rgba(255,255,255,0.04)" fontSize="7" letterSpacing="2">60,704 CAPACITY</text>
 
+        {/* ═══ SUPPORTER DOTS ═══ */}
+        {supporterDots?.map((dot, i) => {
+          const isHov = hoveredDot?.id === dot.id;
+          return (
+            <g key={dot.id}
+              onMouseEnter={() => setHoveredDot?.(dot)}
+              onMouseLeave={() => setHoveredDot?.(null)}
+              onClick={(e) => { e.stopPropagation(); onSupporterClick?.(dot); }}
+              style={{ cursor: "pointer" }}>
+              {/* Pulse ring */}
+              <circle cx={dot.x} cy={dot.y} r="8" fill="none" stroke={dot.color} strokeWidth="0.4" opacity="0">
+                <animate attributeName="r" values="5;12;5" dur={`${2.5 + (i % 10) * 0.2}s`} repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.3;0;0.3" dur={`${2.5 + (i % 10) * 0.2}s`} repeatCount="indefinite" />
+              </circle>
+              {/* Core dot */}
+              <circle cx={dot.x} cy={dot.y} r={isHov ? 5 : 3.5}
+                fill={dot.color} stroke={isHov ? "white" : `${dot.color}80`}
+                strokeWidth={isHov ? 1.5 : 0.6} fillOpacity={isHov ? 1 : 0.85}
+                filter={isHov ? "url(#glow)" : undefined} />
+              {/* Risk indicator ring for high-risk */}
+              {dot.riskScore > 70 && !isHov && (
+                <circle cx={dot.x} cy={dot.y} r="6" fill="none" stroke="#EF4444" strokeWidth="0.5" strokeDasharray="2 2" opacity="0.5">
+                  <animate attributeName="stroke-dashoffset" values="0;12" dur="3s" repeatCount="indefinite" />
+                </circle>
+              )}
+              {/* Name label on hover */}
+              {isHov && (
+                <>
+                  <rect x={dot.x - 42} y={dot.y - 22} width="84" height="14" rx="4" fill="black" fillOpacity="0.85" stroke={dot.color} strokeWidth="0.5" />
+                  <text x={dot.x} y={dot.y - 12.5} textAnchor="middle" fill="white" fontSize="7" fontWeight="600">{dot.name}</text>
+                </>
+              )}
+            </g>
+          );
+        })}
+
         {/* Stand labels */}
         <text x={CX} y={18} textAnchor="middle" fill="rgba(255,255,255,0.3)" fontSize="10" fontWeight="700" letterSpacing="5">EAST STAND</text>
         <text x={CX} y={CY * 2 - 8} textAnchor="middle" fill="rgba(255,255,255,0.3)" fontSize="10" fontWeight="700" letterSpacing="5">WEST STAND</text>
@@ -420,15 +537,26 @@ function EmiratesStadium({ onBlockClick }: { onBlockClick?: (block: number | str
       </AnimatePresence>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 mt-2 text-[9px] text-white/35">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mt-2 text-[9px] text-white/35">
         <span className="flex items-center gap-1"><span className="w-5 h-2.5 rounded-sm" style={{ background: "#063672", opacity: 0.5 }} />Lower Tier</span>
         <span className="flex items-center gap-1"><span className="w-5 h-2.5 rounded-sm" style={{ background: "#B84060", opacity: 0.4 }} />Club Level</span>
         <span className="flex items-center gap-1"><span className="w-5 h-2.5 rounded-sm" style={{ background: "#9C824A", opacity: 0.3 }} />Executive Boxes</span>
         <span className="flex items-center gap-1"><span className="w-5 h-2.5 rounded-sm" style={{ background: "#C02020", opacity: 0.4 }} />Upper Tier</span>
-        <span className="ml-2 flex items-center gap-1"><span className="w-2 h-2 rounded" style={{ background: "#10B981" }} />96%+</span>
+        <span className="text-white/10">|</span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded" style={{ background: "#10B981" }} />96%+</span>
         <span className="flex items-center gap-1"><span className="w-2 h-2 rounded" style={{ background: "#F59E0B" }} />85-95%</span>
         <span className="flex items-center gap-1"><span className="w-2 h-2 rounded" style={{ background: "#EF4444" }} />&lt;80%</span>
-        <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#C5A55A]" />Alex Morgan</span>
+        {(supporterDots?.length ?? 0) > 0 && (
+          <>
+            <span className="text-white/10">|</span>
+            {["Platinum", "Gold", "Silver"].map(t => (
+              <span key={t} className="flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: TIER_DOT_COLORS[t] }} />{t}
+              </span>
+            ))}
+            <span className="text-white/20 ml-1">({supporterDots?.length} supporters)</span>
+          </>
+        )}
       </div>
     </div>
   );
@@ -463,17 +591,24 @@ export default function ExecutiveCommandCentre() {
   const [recentResults, setRecentResults] = useState<FixtureAPI[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [allSupporters, setAllSupporters] = useState<SupporterData[]>([]);
+  const [supporterDots, setSupporterDots] = useState<SupporterDot[]>([]);
+  const [hoveredDot, setHoveredDot] = useState<SupporterDot | null>(null);
+  const [selectedDot, setSelectedDot] = useState<SupporterDot | null>(null);
+  const [selectedProfile, setSelectedProfile] = useState<SupporterProfile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     const f = async (url: string) => { const r = await fetch(url); if (!r.ok) throw new Error(r.statusText); return r.json(); };
-    const [kR, uR, nR, stR, sqR, rrR] = await Promise.allSettled([
+    const [kR, uR, nR, stR, sqR, rrR, spR] = await Promise.allSettled([
       f("/api/supporter/executive-kpis"),
       f("/api/supporter/utilisation-chart"),
       f("/football/arsenal/fixtures?next=1"),
       f("/football/arsenal/standings"),
       f("/football/arsenal/squad"),
       f("/football/fixtures?team=42&last=6"),
+      f("/api/supporter/all"),
     ]);
     setKpis(kR.status === "fulfilled" ? kR.value : FALLBACK_KPIS);
     setUtil(uR.status === "fulfilled" && Array.isArray(uR.value) ? uR.value : FALLBACK_UTIL);
@@ -494,6 +629,12 @@ export default function ExecutiveCommandCentre() {
     if (rrR.status === "fulfilled") { const r = rrR.value?.response; if (Array.isArray(r) && r.length) { setRecentResults(r.slice(0, 6)); gotResults = true; } }
     if (!gotResults) setRecentResults(FALLBACK_RESULTS);
 
+    if (spR.status === "fulfilled" && spR.value?.supporters?.length) {
+      const sups = spR.value.supporters as SupporterData[];
+      setAllSupporters(sups);
+      setSupporterDots(computeSupporterDots(sups));
+    }
+
     setLoading(false);
   }, []);
 
@@ -506,6 +647,16 @@ export default function ExecutiveCommandCentre() {
   const fixtureDate = nf.fixture.date ? new Date(nf.fixture.date) : null;
 
   const handleAsk = (e?: FormEvent) => { e?.preventDefault(); navigate(query.trim() ? `/ask-arsenal?q=${encodeURIComponent(query.trim())}` : "/ask-arsenal"); };
+
+  const handleSupporterClick = useCallback(async (dot: SupporterDot) => {
+    setSelectedDot(dot);
+    setProfileLoading(true);
+    try {
+      const r = await fetch(`/api/supporter/golden-record/${dot.id}`);
+      if (r.ok) { const d = await r.json(); setSelectedProfile(d); }
+    } catch { /* ignore */ }
+    setProfileLoading(false);
+  }, []);
 
   const lowOccBlocks = useMemo(() => LOWER_BLOCKS.filter(b => b.occ < 80).map(b => `Block ${b.block}`), []);
 
@@ -611,9 +762,142 @@ export default function ExecutiveCommandCentre() {
             <div className="flex items-center gap-2 text-[10px] text-white/35 uppercase tracking-widest">
               <Eye className="w-3.5 h-3.5" /> Emirates Stadium — Live Occupancy
             </div>
-            <span className="text-[9px] text-white/20">Lower Tier · Club Level · Executive Boxes · Upper Tier</span>
+            <div className="flex items-center gap-2">
+              {supporterDots.length > 0 && (
+                <span className="text-[9px] text-arsenal-gold flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-arsenal-gold animate-pulse" />
+                  {supporterDots.length} supporters in stadium · click to explore
+                </span>
+              )}
+            </div>
           </div>
-          <EmiratesStadium onBlockClick={(block) => { if (block === 26) navigate("/supporter/AFC-100482"); }} />
+          <EmiratesStadium
+            onBlockClick={(block) => { if (block === 26) navigate("/supporter/AFC-100482"); }}
+            supporterDots={supporterDots}
+            onSupporterClick={handleSupporterClick}
+            hoveredDot={hoveredDot}
+            setHoveredDot={setHoveredDot}
+          />
+
+          {/* ═══ SUPPORTER PROFILE POPUP ═══ */}
+          <AnimatePresence>
+            {selectedDot && (
+              <motion.div
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm rounded-2xl"
+                onClick={() => { setSelectedDot(null); setSelectedProfile(null); }}>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                  className="bg-[#0d0d1a]/95 backdrop-blur-2xl border border-white/10 rounded-2xl p-5 shadow-2xl max-w-[380px] w-full mx-4"
+                  onClick={e => e.stopPropagation()}>
+
+                  {profileLoading ? (
+                    <div className="flex items-center justify-center py-8 gap-3">
+                      <div className="w-5 h-5 border-2 border-arsenal-gold border-t-transparent rounded-full animate-spin" />
+                      <span className="text-xs text-white/40">Loading profile…</span>
+                    </div>
+                  ) : (
+                    <>
+                      {/* Header */}
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-12 h-12 rounded-full flex items-center justify-center text-sm font-bold"
+                          style={{ background: `${selectedDot.color}20`, border: `2px solid ${selectedDot.color}60`, color: selectedDot.color }}>
+                          {selectedDot.name.split(" ").map(w => w[0]).join("").slice(0, 2)}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-white truncate">{selectedDot.name}</p>
+                          <p className="text-[9px] text-white/30 font-mono">{selectedDot.id}</p>
+                        </div>
+                        <button onClick={() => { setSelectedDot(null); setSelectedProfile(null); }} className="text-white/20 hover:text-white/60 text-lg">✕</button>
+                      </div>
+
+                      {/* Badges */}
+                      <div className="flex flex-wrap gap-1.5 mb-4">
+                        <span className="text-[8px] px-2 py-0.5 rounded-full font-bold" style={{ background: `${selectedDot.color}20`, color: selectedDot.color, border: `1px solid ${selectedDot.color}30` }}>{selectedDot.tier}</span>
+                        <span className="text-[8px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/50">{selectedDot.segment}</span>
+                        {selectedDot.fanGroup && <span className="text-[8px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/40">{selectedDot.fanGroup}</span>}
+                        {selectedProfile?.seat_assignment && <span className="text-[8px] px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400">{selectedProfile.seat_assignment.block} · {selectedProfile.seat_assignment.row}</span>}
+                      </div>
+
+                      {/* Identity Resolution */}
+                      {selectedProfile?.identity_mapping?.source_ids && (
+                        <div className="mb-4 p-3 rounded-xl bg-gradient-to-br from-[#9C824A]/8 to-transparent border border-[#9C824A]/15">
+                          <p className="text-[8px] text-[#9C824A] uppercase tracking-widest font-bold mb-2 flex items-center gap-1.5">
+                            🔗 Identity Resolution — {Object.keys(selectedProfile.identity_mapping.source_ids).length} Sources → 1 Golden Record
+                          </p>
+                          <div className="grid grid-cols-5 gap-1">
+                            {Object.entries(selectedProfile.identity_mapping.source_ids).map(([key, val]) => {
+                              const src = SOURCE_ICONS[key];
+                              return (
+                                <div key={key} className="text-center group/src">
+                                  <div className="w-8 h-8 mx-auto rounded-lg bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-sm mb-0.5 group-hover/src:bg-white/[0.08] transition-all">
+                                    {src?.emoji || "📋"}
+                                  </div>
+                                  <p className="text-[6px] text-white/30 leading-tight">{src?.label || key}</p>
+                                  <p className="text-[6px] font-mono text-white/15">{val.id}</p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Recent Purchases */}
+                      {selectedProfile?.retail_transactions && selectedProfile.retail_transactions.length > 0 && (
+                        <div className="mb-4">
+                          <p className="text-[8px] text-white/30 uppercase tracking-widest font-bold mb-2 flex items-center gap-1.5">
+                            🛒 Recent Purchases
+                          </p>
+                          <div className="space-y-1.5">
+                            {selectedProfile.retail_transactions.slice(0, 3).map((tx) => (
+                              <div key={tx.transaction_id} className="flex items-center justify-between p-2 rounded-lg bg-white/[0.03] border border-white/[0.05]">
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-[10px] text-white/60 truncate">{tx.items?.[0]?.description || "Purchase"}</p>
+                                  <p className="text-[8px] text-white/20">{tx.date} · {tx.channel === "megastore" ? "Megastore" : "Online"}</p>
+                                </div>
+                                <span className="text-[11px] font-mono font-bold text-emerald-400 ml-2">£{tx.total.toFixed(0)}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Metrics strip */}
+                      <div className="grid grid-cols-4 gap-2 mb-4">
+                        {[
+                          { l: "Risk", v: `${selectedDot.riskScore}`, c: selectedDot.riskScore > 70 ? "#EF4444" : selectedDot.riskScore > 40 ? "#F59E0B" : "#10B981" },
+                          { l: "Attendance", v: `${selectedDot.attendance}/12`, c: "#3B82F6" },
+                          { l: "Lifetime", v: `£${(selectedDot.spend / 1000).toFixed(1)}k`, c: "#10B981" },
+                          { l: "Season Retail", v: `£${allSupporters.find(s => s.golden_supporter_id === selectedDot.id)?.retail_spend_season ?? 0}`, c: "#F59E0B" },
+                        ].map(m => (
+                          <div key={m.l} className="text-center p-1.5 rounded-lg bg-white/[0.03] border border-white/[0.05]">
+                            <p className="text-[7px] text-white/20">{m.l}</p>
+                            <p className="text-[11px] font-mono font-bold" style={{ color: m.c }}>{m.v}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* CTA + Footer */}
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => navigate(`/supporter/${selectedDot.id}`)}
+                          className="flex-1 px-3 py-2 rounded-lg bg-arsenal-red/70 hover:bg-arsenal-red text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                          View Full 360° Profile <ChevronRight className="w-3 h-3" />
+                        </button>
+                      </div>
+                      <div className="mt-3 pt-2 border-t border-white/5 flex items-center justify-center gap-2">
+                        <span className="text-[7px] text-white/15 tracking-wider">POWERED BY</span>
+                        <span className="text-[8px] font-bold text-[#FF3621]/60">◆ DATABRICKS</span>
+                        <span className="text-[7px] text-white/15">CUSTOMER DATA LAKE</span>
+                      </div>
+                    </>
+                  )}
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         {/* League Standings */}
@@ -876,6 +1160,73 @@ export default function ExecutiveCommandCentre() {
                 <div><p className="text-[7px] text-white/20">Lifetime</p><p className="text-[10px] font-mono text-white/60">{s.spend}</p></div>
               </div>
               {s.cases > 0 && <div className="mt-2 text-[8px] text-rose-400/70 flex items-center gap-1"><AlertTriangle className="w-2.5 h-2.5" />{s.cases} open case</div>}
+            </div>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* ═══ CUSTOMER DATA LAKE — PLATFORM VALUE ═══ */}
+      <motion.div {...fadeUp} className={`${GLASS} p-5 relative overflow-hidden`}>
+        <div className="absolute -left-32 -top-32 w-64 h-64 bg-[#FF3621]/3 rounded-full blur-3xl pointer-events-none" />
+        <div className={GOLD_LINE} />
+        <div className="flex items-center gap-2 text-[10px] text-white/35 uppercase tracking-widest mb-4">
+          <span className="text-[#FF3621]">◆</span> Customer Data Lake — Powered by Databricks
+        </div>
+
+        {/* Pipeline visualization */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          {[
+            {
+              layer: "Bronze Layer", color: "#CD7F32", count: 14,
+              label: "Raw Source Systems",
+              items: ["Ticketmaster", "Membership CRM", "Retail POS", "Digital App", "Hospitality", "Broadcasting", "Social Media"],
+            },
+            {
+              layer: "Silver Layer", color: "#C0C0C0", count: 10,
+              label: "Cleansed & Enriched",
+              items: ["Supporter Attributes", "Transaction History", "Consent Records", "Digital Events", "Fixture Mapping", "Campaign Data"],
+            },
+            {
+              layer: "Gold Layer", color: "#C5A55A", count: 5,
+              label: "AI-Ready Models",
+              items: ["Supporter 360°", "Customer Value", "Propensity Scores", "Journey Status", "Fixture Affinity"],
+            },
+          ].map((l, i) => (
+            <div key={l.layer} className="relative p-4 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full" style={{ background: l.color }} />
+                  <span className="text-[11px] font-bold text-white">{l.layer}</span>
+                </div>
+                <span className="text-lg font-mono font-bold" style={{ color: l.color }}>{l.count}</span>
+              </div>
+              <p className="text-[9px] text-white/30 mb-2">{l.label}</p>
+              <div className="flex flex-wrap gap-1">
+                {l.items.map(item => (
+                  <span key={item} className="text-[7px] px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06] text-white/25">{item}</span>
+                ))}
+              </div>
+              {i < 2 && (
+                <div className="hidden md:block absolute -right-3 top-1/2 -translate-y-1/2 text-white/15 text-sm z-10">→</div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Key metrics strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          {[
+            { label: "Unified Profiles", value: "250K+", color: "#C5A55A", icon: "👤" },
+            { label: "Resolution Rate", value: "94.7%", color: "#10B981", icon: "🔗" },
+            { label: "Source Systems", value: "6", color: "#3B82F6", icon: "🗂️" },
+            { label: "Data Points / Profile", value: "42", color: "#8B5CF6", icon: "📊" },
+            { label: "Lifetime Value Tracked", value: "£189M", color: "#F59E0B", icon: "💰" },
+            { label: "Unity Catalog Tables", value: "29", color: "#FF3621", icon: "◆" },
+          ].map(m => (
+            <div key={m.label} className="p-2.5 rounded-lg bg-white/[0.03] border border-white/[0.05] text-center hover:bg-white/[0.06] transition-all">
+              <span className="text-sm">{m.icon}</span>
+              <p className="text-[7px] text-white/25 uppercase tracking-wider mt-0.5">{m.label}</p>
+              <p className="font-mono text-sm font-bold" style={{ color: m.color }}>{m.value}</p>
             </div>
           ))}
         </div>

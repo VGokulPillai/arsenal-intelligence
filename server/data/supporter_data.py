@@ -2491,20 +2491,115 @@ def search_supporters(query: str) -> list[dict]:
     ]
 
 
+def _generate_identity_mapping(supporter: dict) -> dict:
+    """Generate plausible identity resolution data for any supporter."""
+    gid = supporter["golden_supporter_id"]
+    name = supporter["name"]
+    parts = name.split()
+    first, last = parts[0], (parts[-1] if len(parts) > 1 else "")
+    num = int("".join(c for c in gid if c.isdigit()) or "0")
+    return {
+        "golden_supporter_id": gid,
+        "name": name,
+        "source_ids": {
+            "ticketmaster": {"id": f"TM-{(num * 7 + 1234) % 100000:05d}", "name_as_stored": f"{first} {last}".strip()},
+            "retail": {"id": f"RTL-{(num * 3 + 567) % 10000:04d}", "name_as_stored": f"{first[0]}. {last}" if last else name},
+            "membership": {"id": f"MEM-{num}", "name_as_stored": name},
+            "digital": {"id": f"APP-{(num * 11 + 890) % 100000:05d}", "name_as_stored": (f"{first} {last[0]}." if last else first)},
+            "crm": {"id": f"CRM-{(num * 5 + 2345) % 100000:05d}", "name_as_stored": name},
+        },
+    }
+
+
+def _generate_purchases(supporter: dict) -> list:
+    """Generate plausible recent purchases based on tier and spending."""
+    tier = supporter.get("membership_tier", "Digital")
+    gid_short = supporter["golden_supporter_id"].split("-")[-1]
+    num = int("".join(c for c in supporter["golden_supporter_id"] if c.isdigit()) or "0")
+    base = {
+        "Platinum": [
+            {"description": "Platinum Season Ticket 2026/27", "price": 2500.00},
+            {"description": "Emirates VIP Hospitality Package", "price": 450.00},
+            {"description": "Arsenal Home Kit (Personalised)", "price": 85.00},
+        ],
+        "Gold": [
+            {"description": "Gold Season Ticket 2026/27", "price": 1200.00},
+            {"description": "Arsenal 2026/27 Home Kit", "price": 55.00},
+            {"description": "Arsenal Red Knit Scarf", "price": 30.00},
+        ],
+        "Silver": [
+            {"description": "Silver Membership Renewal", "price": 350.00},
+            {"description": "Arsenal 2026/27 Away Kit", "price": 55.00},
+            {"description": "Arsenal Training Top", "price": 45.00},
+        ],
+        "Red": [
+            {"description": "Red Membership 2026/27", "price": 50.00},
+            {"description": "Arsenal Baseball Cap", "price": 22.00},
+            {"description": "Arsenal Phone Case", "price": 15.00},
+        ],
+        "Bronze": [
+            {"description": "Single Match Ticket (Cat B)", "price": 55.00},
+            {"description": "Arsenal Keyring", "price": 8.00},
+        ],
+        "Digital": [
+            {"description": "Digital Membership 2026/27", "price": 25.00},
+            {"description": "Arsenal Third Kit (Online)", "price": 55.00},
+        ],
+    }
+    items = base.get(tier, base["Digital"])
+    return [
+        {
+            "transaction_id": f"RTX-{gid_short}-{i + 1:03d}",
+            "date": f"2026-{max(1, 12 - i):02d}-{(num % 28) + 1:02d}",
+            "items": [item],
+            "total": item["price"],
+            "channel": "online_store" if i % 2 == 0 else "megastore",
+        }
+        for i, item in enumerate(items)
+    ]
+
+
+def _generate_seat(supporter: dict) -> Optional[dict]:
+    """Generate plausible seat assignment from stand data."""
+    stand = supporter.get("stand")
+    if not stand or stand == "Digital":
+        return None
+    num = int("".join(c for c in supporter["golden_supporter_id"] if c.isdigit()) or "0")
+    ranges = {
+        "North Bank": (5, 12), "East Stand": (13, 20),
+        "Clock End": (21, 28), "West Stand": (1, 4), "Club Level": (41, 84),
+    }
+    lo, hi = ranges.get(stand, (1, 32))
+    block = lo + (num % (hi - lo + 1))
+    prefix = "B" if stand == "Club Level" else ""
+    return {
+        "section": f"{stand} {'Lower' if stand != 'Club Level' else ''}".strip(),
+        "block": f"Block {prefix}{block}",
+        "row": f"Row {(num % 25) + 1}",
+        "seat": f"Seat {(num * 7 % 30) + 1}",
+        "gate": f"Gate {chr(65 + (num % 6))}",
+    }
+
+
 def get_supporter_profile(golden_id: str) -> dict | None:
-    """Build a full unified profile for a supporter."""
+    """Build a full unified profile for a supporter.
+
+    Uses real hand-crafted data where available; falls back to
+    deterministic generators so every supporter has a rich profile
+    suitable for interactive demos.
+    """
     supporter = get_supporter(golden_id)
     if not supporter:
         return None
 
     return {
         "supporter": supporter,
-        "identity_mapping": IDENTITY_MAPPING.get(golden_id),
+        "identity_mapping": IDENTITY_MAPPING.get(golden_id) or _generate_identity_mapping(supporter),
         "journey": SUPPORTER_JOURNEYS.get(golden_id, []),
         "match_attendance": MATCH_ATTENDANCE_DATA.get(golden_id, []),
-        "retail_transactions": RETAIL_TRANSACTIONS.get(golden_id, []),
+        "retail_transactions": RETAIL_TRANSACTIONS.get(golden_id, []) or _generate_purchases(supporter),
         "membership_history": MEMBERSHIP_HISTORY.get(golden_id, []),
-        "seat_assignment": SUPPORTER_SEATS.get(golden_id),
+        "seat_assignment": SUPPORTER_SEATS.get(golden_id) or _generate_seat(supporter),
         "open_cases": [
             c for c in SUPPORTER_CASES
             if c["golden_supporter_id"] == golden_id and c["status"] == "open"
