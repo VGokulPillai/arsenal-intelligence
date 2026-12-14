@@ -8,7 +8,7 @@ import {
   Megaphone, Mail, MessageSquare, Smartphone, Monitor, Globe, Tv,
   Target, Users, Zap, TrendingUp, Sparkles, ShieldCheck,
   Calendar, Trophy, ShoppingBag, Plane, BarChart3,
-  CheckCircle2, Play, Send,
+  CheckCircle2, Play, Send, ExternalLink, Database,
 } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
@@ -40,7 +40,33 @@ interface Campaign {
   revenueImpact: number;
   creativePreview: string;
   status: CampaignStatus;
+  customerLakeUrl?: string;
+  campaignId?: string;
 }
+
+/* The featured campaign — synced to Databricks Customer Lake decisioning tables */
+const FEATURED_CAMPAIGN = {
+  id: "CAMP_CHELSEA_RIVALRY",
+  name: "Chelsea Rivalry — Title Race Momentum",
+  type: "Email" as CampaignType,
+  targetAudience: "All High-Propensity Supporters",
+  mlModel: "ChurnPredictor v3.2 + AffinityEngine v2.1",
+  confidence: 0.94,
+  estimatedReach: 48500,
+  conversionRate: 15.8,
+  revenueImpact: 1040000,
+  creativePreview: "\"The London derby that could define the title race. Arsenal vs Chelsea, Dec 20. Exclusive merch drops, hospitality upgrades, F&B pre-orders, and travel bundles — all powered by your Customer 360.\"",
+  status: "Live" as CampaignStatus,
+  customerLakeUrl: "https://fevm-serverless-stable-1acr1x.cloud.databricks.com/customerlake?o=7474651167448568",
+  campaignId: "CAMP_CHELSEA_RIVALRY",
+  channels: { email: 208, push: 196, sms: 85, inApp: 11 },
+  audienceId: "AUD_CHELSEA_RIVALRY",
+  tables: {
+    candidates: "arsenal_decisioning.campaign_candidates",
+    promotions: "arsenal_gold.active_promotions",
+    audience: "arsenal_activation.audience_definitions",
+  },
+};
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
 /*  STATIC DATA                                                               */
@@ -57,7 +83,7 @@ const STATUS_STYLES: Record<CampaignStatus, string> = {
 
 const CAMPAIGNS: Campaign[] = [
   { id: "c1", name: "Title Race Momentum — 'Believe'", type: "Email", targetAudience: "Lapsing Members", mlModel: "ChurnPredictor v3.2", confidence: 0.92, estimatedReach: 48500, conversionRate: 12.4, revenueImpact: 285000, creativePreview: "\"The Emirates is calling you back. 🏟️ Secure your seat for the title charge — exclusive member pricing inside.\"", status: "Ready" },
-  { id: "c2", name: "Chelsea Rivalry Pack — Limited Edition", type: "Push", targetAudience: "Platinum Tier", mlModel: "AffinityEngine v2.1", confidence: 0.88, estimatedReach: 12400, conversionRate: 18.7, revenueImpact: 420000, creativePreview: "\"Arsenal vs Chelsea. Dec 20. Rivalry merch drop — only 500 pieces. Platinum members get 2hr early access.\"", status: "Live" },
+  { id: "c2", name: "Chelsea Rivalry Pack — Limited Edition", type: "Push", targetAudience: "Platinum Tier", mlModel: "AffinityEngine v2.1", confidence: 0.88, estimatedReach: 12400, conversionRate: 18.7, revenueImpact: 420000, creativePreview: "\"Arsenal vs Chelsea. Dec 20. Rivalry merch drop — only 500 pieces. Platinum members get 2hr early access.\"", status: "Live", customerLakeUrl: "https://fevm-serverless-stable-1acr1x.cloud.databricks.com/customerlake?o=7474651167448568" },
   { id: "c3", name: "F&B Pre-Order — Match Day Boost", type: "In-App", targetAudience: "Season Ticket Holders", mlModel: "F&BOptimizer v1.4", confidence: 0.85, estimatedReach: 38200, conversionRate: 24.1, revenueImpact: 156000, creativePreview: "\"Skip the queue! Pre-order your half-time pint + pie combo and save 15%. Ready at your stand kiosk.\"", status: "Scheduled" },
   { id: "c4", name: "Youth Academy Sponsorship", type: "Social", targetAudience: "New Supporters", mlModel: "AcquisitionNet v4.0", confidence: 0.79, estimatedReach: 220000, conversionRate: 3.2, revenueImpact: 92000, creativePreview: "\"Meet the future Gunners. Follow our Hale End stars and get exclusive behind-the-scenes content.\"", status: "Ready" },
   { id: "c5", name: "Hospitality Upsell — Boxing Day", type: "Email", targetAudience: "Gold Tier", mlModel: "UpsellPredictor v2.8", confidence: 0.91, estimatedReach: 45800, conversionRate: 8.6, revenueImpact: 380000, creativePreview: "\"Upgrade your Boxing Day experience. Diamond Club packages from £399 — includes 3-course meal + champagne.\"", status: "Scheduled" },
@@ -147,6 +173,132 @@ export default function CommercialCampaigns() {
             <p className="text-xs text-white/40 mt-1">{kpi.sub}</p>
           </div>
         ))}
+      </motion.div>
+
+      {/* ── FEATURED CAMPAIGN — Customer Lake Connected ───────────────── */}
+      <motion.div variants={fadeUp} className={`${GLASS} relative overflow-hidden p-0`}>
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-arsenal-red to-transparent" />
+        <div className="absolute top-0 right-0 w-72 h-72 bg-arsenal-red/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+
+        <div className="p-6 pb-0">
+          <div className="flex items-center gap-3 mb-1">
+            <div className="relative">
+              <div className="p-2.5 rounded-xl bg-gradient-to-br from-arsenal-red/30 to-arsenal-red/10 border border-arsenal-red/40">
+                <Megaphone className="w-6 h-6 text-arsenal-red" />
+              </div>
+              <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-arsenal-red animate-pulse" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-bold text-white tracking-wide">🎯 Featured Campaign</h2>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-arsenal-red/20 text-arsenal-red border border-arsenal-red/30 animate-pulse">LIVE</span>
+              </div>
+              <p className="text-xs text-white/50 mt-0.5">Connected to Databricks Customer Lake · Real-time decisioning</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 pt-4">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            {/* Campaign Info */}
+            <div className="xl:col-span-2 space-y-4">
+              <div>
+                <h3 className="text-2xl font-display text-white tracking-wide">{FEATURED_CAMPAIGN.name}</h3>
+                <p className="text-sm text-white/60 mt-2 leading-relaxed italic">{FEATURED_CAMPAIGN.creativePreview}</p>
+              </div>
+
+              {/* Channel distribution */}
+              <div className="grid grid-cols-4 gap-3">
+                {[
+                  { ch: "Email", count: FEATURED_CAMPAIGN.channels.email, icon: Mail, color: "#3B82F6" },
+                  { ch: "Push", count: FEATURED_CAMPAIGN.channels.push, icon: Smartphone, color: "#F59E0B" },
+                  { ch: "SMS", count: FEATURED_CAMPAIGN.channels.sms, icon: MessageSquare, color: "#10B981" },
+                  { ch: "In-App", count: FEATURED_CAMPAIGN.channels.inApp, icon: Monitor, color: "#8B5CF6" },
+                ].map(c => (
+                  <div key={c.ch} className="bg-white/[0.03] rounded-xl p-3 border border-white/5">
+                    <div className="flex items-center gap-1.5 mb-1">
+                      <c.icon className="w-3 h-3" style={{ color: c.color }} />
+                      <span className="text-[10px] text-white/40 uppercase">{c.ch}</span>
+                    </div>
+                    <p className="text-lg font-bold text-white">{c.count}</p>
+                    <p className="text-[9px] text-white/30">candidates</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Unity Catalog Tables */}
+              <div className="bg-white/[0.02] rounded-xl p-3 border border-white/5">
+                <div className="flex items-center gap-1.5 mb-2">
+                  <Database className="w-3 h-3 text-arsenal-gold" />
+                  <span className="text-[10px] text-arsenal-gold/80 uppercase tracking-widest font-semibold">Unity Catalog Tables</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(FEATURED_CAMPAIGN.tables).map(([key, table]) => (
+                    <span key={key} className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-[10px] text-white/60 font-mono">
+                      {table}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right side — metrics + CTA */}
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { label: "Total Reach", value: `${(FEATURED_CAMPAIGN.estimatedReach / 1000).toFixed(1)}K`, color: "text-blue-400" },
+                  { label: "Conv. Rate", value: `${FEATURED_CAMPAIGN.conversionRate}%`, color: "text-emerald-400" },
+                  { label: "Revenue Impact", value: `£${(FEATURED_CAMPAIGN.revenueImpact / 1000000).toFixed(2)}M`, color: "text-arsenal-gold" },
+                  { label: "ML Confidence", value: `${(FEATURED_CAMPAIGN.confidence * 100).toFixed(0)}%`, color: "text-blue-400" },
+                ].map(m => (
+                  <div key={m.label} className="bg-white/[0.03] rounded-xl p-3 border border-white/5 text-center">
+                    <p className="text-[9px] text-white/40 uppercase">{m.label}</p>
+                    <p className={`text-lg font-bold ${m.color} mt-1`}>{m.value}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="bg-white/[0.03] rounded-xl p-3 border border-white/5">
+                <div className="flex items-center gap-2 mb-1">
+                  <ShieldCheck className="w-3 h-3 text-blue-400" />
+                  <span className="text-[10px] text-white/50">{FEATURED_CAMPAIGN.mlModel}</span>
+                </div>
+                <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+                  <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-arsenal-red" style={{ width: `${FEATURED_CAMPAIGN.confidence * 100}%` }} />
+                </div>
+              </div>
+
+              {/* Customer Lake CTA */}
+              <a
+                href={FEATURED_CAMPAIGN.customerLakeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full py-3.5 rounded-xl text-sm font-bold text-center transition-all duration-300 bg-gradient-to-r from-arsenal-red/30 to-arsenal-red/10 border border-arsenal-red/40 text-white hover:from-arsenal-red/50 hover:to-arsenal-red/20 hover:border-arsenal-red/60 hover:shadow-[0_0_30px_rgba(239,1,7,0.3)] group"
+              >
+                <span className="flex items-center justify-center gap-2">
+                  <Database className="w-4 h-4 text-arsenal-gold" />
+                  View in Customer Lake
+                  <ExternalLink className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />
+                </span>
+                <span className="text-[10px] text-white/40 mt-0.5 block">Databricks Customer Lake · Audience · Decisioning</span>
+              </a>
+
+              <button
+                onClick={() => activate(FEATURED_CAMPAIGN.id)}
+                disabled={activatedIds.has(FEATURED_CAMPAIGN.id)}
+                className={`w-full py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
+                  activatedIds.has(FEATURED_CAMPAIGN.id)
+                    ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                    : "bg-white/[0.06] text-white border border-white/10 hover:bg-white/[0.12] hover:border-white/20"
+                }`}
+              >
+                {activatedIds.has(FEATURED_CAMPAIGN.id)
+                  ? <><CheckCircle2 className="w-4 h-4" /> Campaign Activated</>
+                  : <><Send className="w-4 h-4" /> Activate All Channels</>}
+              </button>
+            </div>
+          </div>
+        </div>
       </motion.div>
 
       {/* ── Next Match Campaign Brief ─────────────────────────────────── */}
@@ -280,6 +432,16 @@ export default function CommercialCampaigns() {
                     <><Send className="w-3.5 h-3.5" /> Activate Campaign</>
                   )}
                 </button>
+                {camp.customerLakeUrl && (
+                  <a
+                    href={camp.customerLakeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 w-full py-1.5 rounded-lg text-[10px] font-semibold flex items-center justify-center gap-1.5 bg-white/[0.03] text-white/60 border border-white/10 hover:bg-arsenal-gold/10 hover:text-arsenal-gold hover:border-arsenal-gold/30 transition-all duration-300"
+                  >
+                    <Database className="w-3 h-3" /> View in Customer Lake <ExternalLink className="w-2.5 h-2.5" />
+                  </a>
+                )}
               </motion.div>
             );
           })}
