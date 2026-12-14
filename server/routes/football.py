@@ -547,17 +547,32 @@ async def arsenal_fixtures(
     season: Optional[int] = Query(None),
     next_n: int = Query(10, alias="next"),
 ):
-    """Arsenal FC upcoming fixtures."""
+    """Arsenal FC upcoming fixtures. Falls back to last=N if no upcoming fixtures."""
     params = {"team": ARSENAL_TEAM_ID, "next": next_n}
     if season:
         params["season"] = season
-    return await _fetch("fixtures", params)
+    data = await _fetch("fixtures", params)
+    if data.get("response"):
+        return data
+    last_data = await _fetch("fixtures", {"team": ARSENAL_TEAM_ID, "last": next_n})
+    if last_data.get("response"):
+        return last_data
+    for s in [CURRENT_SEASON, CURRENT_SEASON - 1, CURRENT_SEASON - 2]:
+        fallback = await _fetch("fixtures", {"team": ARSENAL_TEAM_ID, "season": s, "last": next_n})
+        if fallback.get("response"):
+            return fallback
+    return data
 
 
 @router.get("/arsenal/standings")
 async def arsenal_standings(season: int = Query(default=CURRENT_SEASON, description="Season year (e.g. 2025 for 2025-26)")):
-    """Premier League standings (Arsenal in context)."""
-    return await _fetch("standings", {"league": PREMIER_LEAGUE_ID, "season": season})
+    """Premier League standings (Arsenal in context). Falls back to previous seasons if current has no data."""
+    for s in [season, season - 1, season - 2]:
+        data = await _fetch("standings", {"league": PREMIER_LEAGUE_ID, "season": s})
+        resp = data.get("response") or []
+        if resp:
+            return data
+    return {"response": [], "errors": {"noData": f"No standings data for seasons {season} to {season-2}"}}
 
 
 def _formation_attack_defense_pct(formation: Optional[str]) -> tuple[int, int, str]:
