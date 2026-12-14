@@ -265,6 +265,36 @@ const SD: Array<[string,string,string,string,string,string,number,number,number]
 ["AFC-103013","Lucia Rossi","Platinum","Loyalist","West Stand","West Stand Corporate",3,41000,12],
 ["AFC-103014","Tom Blackwell","Gold","Loyalist","North Bank","North Bank Loyal",14,13200,10],
 ["AFC-103015","Amara Diallo","Bronze","New","East Stand","East Stand Family",48,480,2],
+["AFC-104001","Hiroshi Yamamoto","Gold","Loyalist","North Bank","North Bank Loyal",8,13500,11],
+["AFC-104002","Chloe Dubois","Red","Engaged","North Bank","North Bank Loyal",14,6800,9],
+["AFC-104003","Oscar Lindqvist","Silver","Lapsing","North Bank","North Bank Loyal",52,4200,6],
+["AFC-104004","Priya Nair","Platinum","Loyalist","North Bank","North Bank Loyal",5,38200,12],
+["AFC-104005","Kwame Asante","Bronze","New","North Bank","North Bank Loyal",33,520,3],
+["AFC-104006","Elena Volkov","Red","Engaged","North Bank","North Bank Loyal",19,7100,8],
+["AFC-104007","Matteo Bianchi","Gold","Loyalist","East Stand","East Stand Family",11,11400,10],
+["AFC-104008","Yui Watanabe","Silver","Engaged","East Stand","East Stand Family",26,4900,7],
+["AFC-104009","Ibrahim Diouf","Bronze","New","East Stand","East Stand Family",40,380,2],
+["AFC-104010","Sienna O'Reilly","Red","At-Risk","East Stand","East Stand Family",78,5200,4],
+["AFC-104011","Nikolai Petrov","Gold","Lapsing","East Stand","East Stand Family",58,9800,5],
+["AFC-104012","Fatou Camara","Red","Loyalist","Clock End","Clock End Ultras",7,8200,11],
+["AFC-104013","Javier Morales","Gold","Engaged","Clock End","Clock End Ultras",16,10900,9],
+["AFC-104014","Anika Larsen","Silver","At-Risk","Clock End","Clock End Ultras",85,3600,3],
+["AFC-104015","Tariq Osman","Platinum","Loyalist","Clock End","Clock End Ultras",3,42100,12],
+["AFC-104016","Bethany Cross","Bronze","New","Clock End","Clock End Ultras",29,290,2],
+["AFC-104017","Luca Ferreira","Red","Lapsing","Clock End","Clock End Ultras",61,5800,6],
+["AFC-104018","Charlotte Whitfield","Platinum","Loyalist","West Stand","West Stand Corporate",6,46500,10],
+["AFC-104019","Rajan Krishnamurthy","Gold","Engaged","West Stand","West Stand Corporate",22,12200,8],
+["AFC-104020","Brigitte Meier","Silver","Lapsing","West Stand","West Stand Corporate",47,5100,5],
+["AFC-104021","Douglas Fairbanks","Gold","Loyalist","West Stand","West Stand Corporate",9,14800,11],
+["AFC-104022","Anastasia Kuznetsova","Platinum","Loyalist","Club Level","Club Level Members",4,51200,11],
+["AFC-104023","Tomás Herrera","Gold","Engaged","Club Level","Club Level Members",18,13600,8],
+["AFC-104024","Ingrid Svenson","Silver","Lapsing","Club Level","Club Level Members",55,7200,5],
+["AFC-104025","Min-Jun Park","Digital","Engaged","Digital","Global Gunners",15,1100,1],
+["AFC-104026","Adaeze Eze","Digital","New","Digital","Global Gunners",21,420,0],
+["AFC-104027","Rafael Costa","Silver","Engaged","Digital","Global Gunners",28,3800,3],
+["AFC-104028","Sakura Ito","Digital","New","Digital","Global Gunners",18,280,0],
+["AFC-104029","Oluwaseun Adeyemi","Gold","Engaged","Digital","Global Gunners",25,8400,4],
+["AFC-104030","Freya Hansen","Bronze","At-Risk","Digital","Global Gunners",95,150,0],
 ];
 
 const STATIC_SUPPORTERS: SupporterData[] = SD.map(([id,name,tier,seg,stand,fg,risk,spend,att]) => ({
@@ -449,12 +479,13 @@ function computeSupporterDots(supporters: SupporterData[]): SupporterDot[] {
     .filter(Boolean) as SupporterDot[];
 }
 
-function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hoveredDot, setHoveredDot }: {
+function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hoveredDot, setHoveredDot, fanGroupFilter }: {
   onBlockClick?: (block: number | string) => void;
   supporterDots?: SupporterDot[];
   onSupporterClick?: (dot: SupporterDot) => void;
   hoveredDot?: SupporterDot | null;
   setHoveredDot?: (dot: SupporterDot | null) => void;
+  fanGroupFilter?: string | null;
 }) {
   const [hovered, setHovered] = useState<BlockDef | null>(null);
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
@@ -561,6 +592,56 @@ function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hovere
         <text x={CX} y={CY - 5} textAnchor="middle" fill="rgba(255,255,255,0.06)" fontSize="16" fontWeight="800" letterSpacing="6">EMIRATES</text>
         <text x={CX} y={CY + 10} textAnchor="middle" fill="rgba(255,255,255,0.04)" fontSize="7" letterSpacing="2">60,704 CAPACITY</text>
 
+        {/* ═══ FAN GROUP ARCS — colored stand indicators on outer edge ═══ */}
+        {(() => {
+          const arcR = { rx: UPPER_OUT.rx + 12, ry: UPPER_OUT.ry + 10 };
+          const arcR2 = { rx: UPPER_OUT.rx + 4, ry: UPPER_OUT.ry + 3 };
+          const arcs = [
+            { name: "North Bank Loyal", stand: "North Bank", s: 40, e: 140, color: "#EF0107", lx: CX - 280, ly: CY + 4 },
+            { name: "East Stand Family", stand: "East Stand", s: 140, e: 220, color: "#3B82F6", lx: CX, ly: 42 },
+            { name: "Clock End Ultras", stand: "Clock End", s: 220, e: 320, color: "#F59E0B", lx: CX + 280, ly: CY + 4 },
+            { name: "West Stand Corporate", stand: "West Stand", s: 320, e: 400, color: "#C5A55A", lx: CX, ly: CY * 2 - 28 },
+          ];
+          return arcs.map(a => {
+            const active = fanGroupFilter === a.name;
+            const pts = wedge(arcR2.rx, arcR2.ry, arcR.rx, arcR.ry, a.s, a.e, 24);
+            return (
+              <g key={`arc-${a.name}`}>
+                <polygon points={pts} fill={a.color} fillOpacity={active ? 0.35 : 0.12} stroke={a.color} strokeWidth={active ? 1.2 : 0.4} strokeOpacity={active ? 0.8 : 0.25} />
+                {active && <polygon points={pts} fill={a.color} fillOpacity={0.08}>
+                  <animate attributeName="fill-opacity" values="0.08;0.2;0.08" dur="2s" repeatCount="indefinite" />
+                </polygon>}
+              </g>
+            );
+          });
+        })()}
+
+        {/* ═══ FAN GROUP MEMBER COUNT BADGES ═══ */}
+        {(() => {
+          if (!supporterDots?.length) return null;
+          const standCounts: Record<string, number> = {};
+          supporterDots.forEach(d => { if (d.stand) standCounts[d.stand] = (standCounts[d.stand] || 0) + 1; });
+          const badges = [
+            { stand: "North Bank", x: 58, y: CY + 4, anchor: "middle" as const },
+            { stand: "East Stand", x: CX, y: 32, anchor: "middle" as const },
+            { stand: "Clock End", x: 742, y: CY + 4, anchor: "middle" as const },
+            { stand: "West Stand", x: CX, y: CY * 2 - 18, anchor: "middle" as const },
+            { stand: "Digital", x: CX + 155, y: 38, anchor: "middle" as const },
+          ];
+          return badges.map(b => {
+            const count = standCounts[b.stand] || 0;
+            if (count === 0) return null;
+            return (
+              <g key={`badge-${b.stand}`}>
+                <rect x={b.x - 18} y={b.y - 7} width="36" height="14" rx="7" fill="black" fillOpacity="0.7" stroke="rgba(255,255,255,0.15)" strokeWidth="0.5" />
+                <text x={b.x} y={b.y + 2} textAnchor={b.anchor} dominantBaseline="middle" fill="rgba(255,255,255,0.65)" fontSize="7" fontWeight="700">
+                  {count} fans
+                </text>
+              </g>
+            );
+          });
+        })()}
+
         {/* ═══ SUPPORTER DOTS ═══ */}
         {supporterDots?.map((dot: SupporterDot, i: number) => {
           const isHov = hoveredDot?.id === dot.id;
@@ -596,6 +677,17 @@ function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hovere
                   fill="white" fontSize="5" fontWeight="800" style={{ pointerEvents: "none" }}>
                   {dot.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2)}
                 </text>
+              )}
+              {/* Platinum crown indicator */}
+              {dot.tier === "Platinum" && !dimmed && (
+                <text x={dot.x} y={dot.y - (isHov ? 10 : 8)} textAnchor="middle" dominantBaseline="middle" fontSize="6" style={{ pointerEvents: "none" }}>♦</text>
+              )}
+              {/* Loyal fan checkmark (attendance >= 10) */}
+              {dot.attendance >= 10 && !dimmed && (
+                <g style={{ pointerEvents: "none" }}>
+                  <circle cx={dot.x + (isHov ? 7 : 5)} cy={dot.y - (isHov ? 5 : 4)} r="3.5" fill="#10B981" fillOpacity="0.9" />
+                  <text x={dot.x + (isHov ? 7 : 5)} y={dot.y - (isHov ? 4.2 : 3.2)} textAnchor="middle" dominantBaseline="middle" fill="white" fontSize="4.5" fontWeight="800">✓</text>
+                </g>
               )}
               {/* Name + details on hover */}
               {isHov && (
@@ -998,6 +1090,7 @@ export default function ExecutiveCommandCentre() {
             onSupporterClick={handleSupporterClick}
             hoveredDot={hoveredDot}
             setHoveredDot={setHoveredDot}
+            fanGroupFilter={fanGroupFilter}
           />
 
           {/* ═══ SUPPORTER PROFILE POPUP ═══ */}
