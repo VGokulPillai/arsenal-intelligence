@@ -48,7 +48,7 @@ interface SupporterData {
 interface SupporterDot {
   id: string; name: string; tier: string; segment: string; x: number; y: number;
   color: string; riskScore: number; spend: number; attendance: number;
-  fanGroup?: string; stand?: string;
+  fanGroup?: string; stand?: string; _dimmed?: boolean;
 }
 interface SupporterProfile {
   supporter: SupporterData;
@@ -188,6 +188,104 @@ const TIER_DOT_COLORS: Record<string, string> = {
   Platinum: "#C5A55A", Gold: "#DAA520", Silver: "#C0C0C0",
   Red: "#EF0107", Bronze: "#CD7F32", Digital: "#3B82F6",
 };
+
+/* 73 supporters — embedded for guaranteed rendering (no API dependency for dots) */
+/* [id, name, tier, segment, stand, fanGroup, risk, spend, attendance] */
+const SD: Array<[string,string,string,string,string,string,number,number,number]> = [
+["AFC-100482","Alex Morgan","Gold","Lapsing","East Stand","East Stand Family",68,12480,8],
+["AFC-100156","Sarah Patel","Gold","Lapsing","East Stand","East Stand Family",72,8640,5],
+["AFC-100891","James Wilson","Digital","Engaged","Digital","Global Gunners",45,1240,2],
+["AFC-100234","Emily Roberts","Silver","Engaged","Digital","Global Gunners",38,4820,3],
+["AFC-100003","David Thompson","Platinum","Loyalist","West Stand","West Stand Corporate",5,42600,12],
+["AFC-100047","Priya Sharma","Gold","Loyalist","North Bank","North Bank Loyal",12,11200,10],
+["AFC-100112","Michael O'Brien","Silver","At-Risk","Clock End","Clock End Ultras",82,5400,4],
+["AFC-100198","Chen Wei","Silver","Engaged","Digital","Global Gunners",30,3100,1],
+["AFC-100305","Rachel Green","Bronze","At-Risk","East Stand","East Stand Family",91,860,1],
+["AFC-100410","Marcus Johnson","Gold","Loyalist","Clock End","Clock End Ultras",8,9800,11],
+["AFC-100521","Fatima Al-Hassan","Platinum","Loyalist","Club Level","Club Level Members",3,36200,12],
+["AFC-100634","Tom Clarke","Bronze","New","North Bank","North Bank Loyal",35,480,3],
+["AFC-100718","Sophie Turner","Gold","Loyalist","East Stand","East Stand Family",18,10100,9],
+["AFC-100799","Daniel Kim","Digital","New","Digital","Global Gunners",22,320,0],
+["AFC-100850","Laura Mitchell","Silver","Lapsing","North Bank","North Bank Loyal",65,6200,6],
+["AFC-100923","Robert Evans","Platinum","Loyalist","West Stand","West Stand Corporate",10,38900,11],
+["AFC-101002","Aisha Okafor","Digital","New","Digital","Global Gunners",20,540,0],
+["AFC-101078","Peter Wright","Gold","At-Risk","Clock End","Clock End Ultras",94,13400,3],
+["AFC-101145","Hannah Lewis","Silver","Engaged","North Bank","North Bank Loyal",15,5800,7],
+["AFC-101210","Oliver Brown","Bronze","New","Clock End","Clock End Ultras",28,220,2],
+["AFC-102001","Jack Wilkinson","Gold","Loyalist","North Bank","North Bank Loyal",7,14200,11],
+["AFC-102002","Amara Diallo","Gold","Loyalist","North Bank","North Bank Loyal",10,11800,10],
+["AFC-102003","Billy Henderson","Red","Loyalist","North Bank","North Bank Loyal",5,6400,12],
+["AFC-102004","Zara Hussain","Silver","Engaged","North Bank","North Bank Loyal",18,5100,8],
+["AFC-102005","Connor McCarthy","Red","Loyalist","North Bank","North Bank Loyal",12,7200,10],
+["AFC-102010","Danny Reeves","Red","Loyalist","Clock End","Clock End Ultras",4,8900,12],
+["AFC-102011","Yusuf Ahmed","Gold","Loyalist","Clock End","Clock End Ultras",9,10400,11],
+["AFC-102012","Gemma Taylor","Silver","Lapsing","Clock End","Clock End Ultras",55,3800,7],
+["AFC-102013","Liam O'Sullivan","Red","At-Risk","Clock End","Clock End Ultras",78,5600,4],
+["AFC-102020","Rebecca Adams","Gold","Engaged","East Stand","East Stand Family",20,9200,7],
+["AFC-102021","Mohammed Khan","Silver","Engaged","East Stand","East Stand Family",25,4600,6],
+["AFC-102022","Karen Phillips","Gold","Loyalist","East Stand","East Stand Family",11,15600,9],
+["AFC-102023","Tariq Hassan","Bronze","New","East Stand","East Stand Family",22,680,4],
+["AFC-102024","Isla Campbell","Silver","At-Risk","East Stand","East Stand Family",85,3200,3],
+["AFC-102030","Victoria Hartley","Platinum","Loyalist","West Stand","West Stand Corporate",6,48200,10],
+["AFC-102031","Richard Pemberton","Platinum","Loyalist","West Stand","West Stand Corporate",8,52800,8],
+["AFC-102032","Natalie Cheng","Gold","Lapsing","West Stand","West Stand Corporate",42,8400,5],
+["AFC-102033","Sebastian Moore","Platinum","Loyalist","West Stand","West Stand Corporate",4,44600,11],
+["AFC-102040","Elizabeth Whitmore","Platinum","Loyalist","Club Level","Club Level Members",9,39800,9],
+["AFC-102041","Andrew Blackwood","Gold","Lapsing","Club Level","Club Level Members",48,12600,7],
+["AFC-102042","Mei Lin Wong","Platinum","Loyalist","Club Level","Club Level Members",14,56200,6],
+["AFC-102050","Kenji Tanaka","Digital","Engaged","Digital","Global Gunners",15,820,1],
+["AFC-102051","Maria Santos","Digital","New","Digital","Global Gunners",18,440,0],
+["AFC-102052","Chris Okonkwo","Digital","Engaged","Digital","Global Gunners",12,960,0],
+["AFC-102053","Raj Patel","Silver","Engaged","Digital","Global Gunners",20,2800,2],
+["AFC-102054","Park Ji-Yeon","Digital","New","Digital","Global Gunners",16,380,0],
+["AFC-102055","Ahmed Al-Rashid","Gold","Engaged","Digital","Global Gunners",25,7800,3],
+["AFC-102060","Tanya Brooks","Silver","At-Risk","East Stand","East Stand Family",88,2400,2],
+["AFC-102061","Patrick Gallagher","Gold","At-Risk","North Bank","North Bank Loyal",96,16800,1],
+["AFC-102062","Nadia Kowalski","Bronze","New","Digital","Global Gunners",30,180,1],
+["AFC-102063","Wayne Fletcher","Red","Loyalist","Clock End","Clock End Ultras",14,7400,9],
+["AFC-102064","Sophia Nguyen","Digital","New","Digital","Global Gunners",19,520,0],
+["AFC-102065","George Papadopoulos","Silver","Lapsing","Digital","Global Gunners",52,5800,5],
+["AFC-102066","Fiona MacGregor","Gold","Loyalist","West Stand","West Stand Corporate",11,13200,10],
+["AFC-102067","Luis Fernandez","Silver","Engaged","Digital","Global Gunners",28,3400,4],
+["AFC-102068","Shaun Bennett","Red","Lapsing","Clock End","Clock End Ultras",58,6100,6],
+["AFC-102069","Nina Petrova","Digital","New","Digital","Global Gunners",24,260,0],
+["AFC-102070","Tony Moretti","Bronze","New","Digital","Global Gunners",32,120,0],
+["AFC-103001","Jake Sullivan","Red","Loyalist","Clock End","Clock End Ultras",25,3200,7],
+["AFC-103002","Nadia Petrova","Platinum","Loyalist","West Stand","West Stand Corporate",4,38500,12],
+["AFC-103003","Ben Okoye","Gold","Engaged","North Bank","North Bank Loyal",18,10100,9],
+["AFC-103004","Isla MacGregor","Silver","Engaged","East Stand","East Stand Family",35,4300,6],
+["AFC-103005","Ravi Kapoor","Gold","Loyalist","Clock End","Clock End Ultras",10,14600,11],
+["AFC-103006","Emma Johansson","Silver","Lapsing","North Bank","North Bank Loyal",55,3800,5],
+["AFC-103007","Carlos Mendes","Red","Engaged","East Stand","East Stand Family",20,2900,8],
+["AFC-103008","Sophie Laurent","Platinum","Loyalist","Club Level","Club Level Members",6,35200,12],
+["AFC-103009","Ahmed Hassan","Bronze","New","Clock End","Clock End Ultras",42,650,3],
+["AFC-103010","Megan O'Connor","Gold","Loyalist","North Bank","North Bank Loyal",12,11800,10],
+["AFC-103011","Yuki Suzuki","Silver","Engaged","East Stand","East Stand Family",38,3100,4],
+["AFC-103012","Patrick Kelly","Red","Lapsing","Clock End","Clock End Ultras",65,4100,6],
+["AFC-103013","Lucia Rossi","Platinum","Loyalist","West Stand","West Stand Corporate",3,41000,12],
+["AFC-103014","Tom Blackwell","Gold","Loyalist","North Bank","North Bank Loyal",14,13200,10],
+["AFC-103015","Amara Diallo","Bronze","New","East Stand","East Stand Family",48,480,2],
+];
+
+const STATIC_SUPPORTERS: SupporterData[] = SD.map(([id,name,tier,seg,stand,fg,risk,spend,att]) => ({
+  golden_supporter_id: id, name, email: "", membership_tier: tier, member_since: 2015,
+  lifetime_spend: spend, renewal_due_days: 60, attendance_last_12: att,
+  attendance_trend: "stable", retail_spend_season: Math.round(spend * 0.04),
+  digital_engagement: "Medium", risk_score: risk, segment: seg,
+  fan_group: fg, stand, unresolved_cases: risk > 80 ? 1 : 0,
+  email_consent: true, sms_consent: true,
+} as SupporterData));
+
+const STATIC_DOTS = computeSupporterDots(STATIC_SUPPORTERS);
+
+const FAN_GROUPS_STADIUM = [
+  { name: "North Bank Loyal", icon: "🏟️", color: "#EF0107" },
+  { name: "East Stand Family", icon: "👨‍👩‍👧‍👦", color: "#3B82F6" },
+  { name: "Clock End Ultras", icon: "⚡", color: "#F59E0B" },
+  { name: "West Stand Corporate", icon: "💎", color: "#C5A55A" },
+  { name: "Club Level Members", icon: "🎩", color: "#B84060" },
+  { name: "Global Gunners", icon: "🌍", color: "#8B5CF6" },
+];
 
 const SOURCE_ICONS: Record<string, { emoji: string; label: string; color: string }> = {
   ticketmaster: { emoji: "🎫", label: "Ticketmaster", color: "#1DB954" },
@@ -466,9 +564,10 @@ function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hovere
         <text x={CX} y={CY + 10} textAnchor="middle" fill="rgba(255,255,255,0.04)" fontSize="7" letterSpacing="2">60,704 CAPACITY</text>
 
         {/* ═══ SUPPORTER DOTS ═══ */}
-        {supporterDots?.map((dot, i) => {
+        {supporterDots?.map((dot: SupporterDot, i: number) => {
           const isHov = hoveredDot?.id === dot.id;
           const isRisk = dot.riskScore > 70;
+          const dimmed = dot._dimmed;
           return (
             <g key={dot.id}
               onMouseEnter={() => setHoveredDot?.(dot)}
@@ -481,12 +580,12 @@ function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hovere
                 <animate attributeName="opacity" values="0.5;0;0.5" dur={`${2 + (i % 8) * 0.3}s`} repeatCount="indefinite" />
               </circle>
               {/* Outer glow halo */}
-              <circle cx={dot.x} cy={dot.y} r={isHov ? 10 : 7} fill={dot.color} fillOpacity={isHov ? 0.15 : 0.08} />
+              <circle cx={dot.x} cy={dot.y} r={isHov ? 10 : 7} fill={dot.color} fillOpacity={dimmed ? 0.02 : isHov ? 0.15 : 0.08} />
               {/* Core dot — BIG and bright */}
-              <circle cx={dot.x} cy={dot.y} r={isHov ? 7 : 5}
-                fill={dot.color} stroke="white"
-                strokeWidth={isHov ? 2 : 1} fillOpacity={isHov ? 1 : 0.95}
-                filter={isRisk ? "url(#dot-risk)" : "url(#dot-glow)"} />
+              <circle cx={dot.x} cy={dot.y} r={isHov ? 7 : dimmed ? 3 : 5}
+                fill={dot.color} stroke={dimmed ? "transparent" : "white"}
+                strokeWidth={isHov ? 2 : 1} fillOpacity={dimmed ? 0.15 : isHov ? 1 : 0.95}
+                filter={dimmed ? undefined : isRisk ? "url(#dot-risk)" : "url(#dot-glow)"} />
               {/* Risk rotating dashes */}
               {isRisk && !isHov && (
                 <circle cx={dot.x} cy={dot.y} r="9" fill="none" stroke="#EF4444" strokeWidth="1" strokeDasharray="3 3" opacity="0.7">
@@ -497,7 +596,7 @@ function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hovere
               {!isHov && (
                 <text x={dot.x} y={dot.y + 1.5} textAnchor="middle" dominantBaseline="middle"
                   fill="white" fontSize="5" fontWeight="800" style={{ pointerEvents: "none" }}>
-                  {dot.name.split(" ").map(w => w[0]).join("").slice(0, 2)}
+                  {dot.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2)}
                 </text>
               )}
               {/* Name + details on hover */}
@@ -616,12 +715,13 @@ export default function ExecutiveCommandCentre() {
   const [recentResults, setRecentResults] = useState<FixtureAPI[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
-  const [allSupporters, setAllSupporters] = useState<SupporterData[]>([]);
-  const [supporterDots, setSupporterDots] = useState<SupporterDot[]>([]);
+  const [allSupporters, setAllSupporters] = useState<SupporterData[]>(STATIC_SUPPORTERS);
+  const [supporterDots] = useState<SupporterDot[]>(STATIC_DOTS);
   const [hoveredDot, setHoveredDot] = useState<SupporterDot | null>(null);
   const [selectedDot, setSelectedDot] = useState<SupporterDot | null>(null);
   const [selectedProfile, setSelectedProfile] = useState<SupporterProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [fanGroupFilter, setFanGroupFilter] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -655,9 +755,7 @@ export default function ExecutiveCommandCentre() {
     if (!gotResults) setRecentResults(FALLBACK_RESULTS);
 
     if (spR.status === "fulfilled" && spR.value?.supporters?.length) {
-      const sups = spR.value.supporters as SupporterData[];
-      setAllSupporters(sups);
-      setSupporterDots(computeSupporterDots(sups));
+      setAllSupporters(spR.value.supporters as SupporterData[]);
     }
 
     setLoading(false);
@@ -684,6 +782,14 @@ export default function ExecutiveCommandCentre() {
   }, []);
 
   const lowOccBlocks = useMemo(() => LOWER_BLOCKS.filter(b => b.occ < 80).map(b => `Block ${b.block}`), []);
+
+  const filteredDots = useMemo(() => {
+    if (!fanGroupFilter) return supporterDots;
+    return supporterDots.map(d => ({
+      ...d,
+      _dimmed: d.fanGroup !== fanGroupFilter,
+    }));
+  }, [supporterDots, fanGroupFilter]);
 
   const aiCampaigns = useMemo(() => {
     if (!allSupporters.length) return [];
@@ -853,20 +959,44 @@ export default function ExecutiveCommandCentre() {
           <div className={GOLD_LINE} />
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2 text-[10px] text-white/35 uppercase tracking-widest">
-              <Eye className="w-3.5 h-3.5" /> Emirates Stadium — Live Occupancy
+              <Eye className="w-3.5 h-3.5" /> Emirates Stadium — {supporterDots.length} Supporters Tracked
             </div>
-            <div className="flex items-center gap-2">
-              {supporterDots.length > 0 && (
-                <span className="text-[9px] text-arsenal-gold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-arsenal-gold animate-pulse" />
-                  {supporterDots.length} supporters in stadium · click to explore
-                </span>
-              )}
-            </div>
+            <span className="text-[9px] text-arsenal-gold flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-arsenal-gold animate-pulse" />
+              Click any dot to explore
+            </span>
           </div>
+
+          {/* Fan Group Filter Bar */}
+          <div className="flex flex-wrap items-center gap-1.5 mb-2">
+            <span className="text-[8px] text-white/20 uppercase tracking-wider mr-1">Fan Groups:</span>
+            {FAN_GROUPS_STADIUM.map(g => {
+              const count = supporterDots.filter(d => d.fanGroup === g.name).length;
+              const active = fanGroupFilter === g.name;
+              return (
+                <button key={g.name}
+                  onClick={() => setFanGroupFilter(active ? null : g.name)}
+                  className="flex items-center gap-1 px-2 py-1 rounded-full text-[8px] transition-all"
+                  style={{
+                    background: active ? `${g.color}25` : "rgba(255,255,255,0.03)",
+                    border: `1px solid ${active ? g.color : "rgba(255,255,255,0.06)"}`,
+                    color: active ? g.color : "rgba(255,255,255,0.35)",
+                  }}>
+                  <span>{g.icon}</span>
+                  <span className="font-semibold">{g.name}</span>
+                  <span className="font-mono" style={{ color: active ? g.color : "rgba(255,255,255,0.2)" }}>{count}</span>
+                </button>
+              );
+            })}
+            {fanGroupFilter && (
+              <button onClick={() => setFanGroupFilter(null)}
+                className="text-[8px] text-rose-400/50 hover:text-rose-400 ml-1 transition-colors">✕ Clear</button>
+            )}
+          </div>
+
           <EmiratesStadium
             onBlockClick={(block) => { if (block === 26) navigate("/supporter/AFC-100482"); }}
-            supporterDots={supporterDots}
+            supporterDots={filteredDots}
             onSupporterClick={handleSupporterClick}
             hoveredDot={hoveredDot}
             setHoveredDot={setHoveredDot}
