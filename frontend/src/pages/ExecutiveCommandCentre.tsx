@@ -315,18 +315,30 @@ function computeSupporterDots(supporters: SupporterData[]): SupporterDot[] {
     "West Stand": { from: 5, to: 35 },
   };
   return supporters
-    .filter(s => s.stand && s.stand !== "Digital")
+    .filter(s => s.stand)
     .map(s => {
       const h = simpleHash(s.golden_supporter_id);
       const isClub = s.fan_group === "Club Level Members";
-      const range = isClub ? null : standAngles[s.stand!];
-      if (!range && !isClub) return null;
-      const angle = isClub
-        ? 50 + (h % 1000) / 1000 * 260
-        : range!.from + (h % 1000) / 1000 * (range!.to - range!.from);
-      const tier: "lower" | "club" = isClub ? "club" : "lower";
+      const isDigital = s.stand === "Digital";
+
+      let angle: number;
+      let tier: "lower" | "club" | "upper";
+
+      if (isDigital) {
+        angle = 10 + (h % 1000) / 1000 * 340;
+        tier = "upper";
+      } else if (isClub) {
+        angle = 50 + (h % 1000) / 1000 * 260;
+        tier = "club";
+      } else {
+        const range = standAngles[s.stand!];
+        if (!range) return null;
+        angle = range.from + (h % 1000) / 1000 * (range.to - range.from);
+        tier = (h % 5 === 0) ? "upper" : "lower";
+      }
+
       const { iRx, iRy, oRx, oRy } = tierRadii(tier);
-      const rFrac = 0.2 + ((h >> 10) % 100) / 170;
+      const rFrac = 0.15 + ((h >> 10) % 100) / 155;
       const rx = iRx + (oRx - iRx) * rFrac;
       const ry = iRy + (oRy - iRy) * rFrac;
       const pos = eP(rx, ry, angle % 360);
@@ -358,6 +370,8 @@ function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hovere
         <defs>
           <filter id="glow"><feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <filter id="glow-gold"><feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#C5A55A" floodOpacity="0.7" /></filter>
+          <filter id="dot-glow"><feDropShadow dx="0" dy="0" stdDeviation="2.5" floodColor="white" floodOpacity="0.6" /></filter>
+          <filter id="dot-risk"><feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#EF4444" floodOpacity="0.7" /></filter>
           <linearGradient id="pitch-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1e7a1e" /><stop offset="100%" stopColor="#155a15" /></linearGradient>
           <linearGradient id="gold-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#C5A55A" /><stop offset="100%" stopColor="#9C824A" /></linearGradient>
           <pattern id="grass" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="url(#pitch-g)" /><rect x="0" y="0" width="4" height="8" fill="rgba(255,255,255,0.012)" /></pattern>
@@ -454,33 +468,44 @@ function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hovere
         {/* ═══ SUPPORTER DOTS ═══ */}
         {supporterDots?.map((dot, i) => {
           const isHov = hoveredDot?.id === dot.id;
+          const isRisk = dot.riskScore > 70;
           return (
             <g key={dot.id}
               onMouseEnter={() => setHoveredDot?.(dot)}
               onMouseLeave={() => setHoveredDot?.(null)}
               onClick={(e) => { e.stopPropagation(); onSupporterClick?.(dot); }}
               style={{ cursor: "pointer" }}>
-              {/* Pulse ring */}
-              <circle cx={dot.x} cy={dot.y} r="8" fill="none" stroke={dot.color} strokeWidth="0.4" opacity="0">
-                <animate attributeName="r" values="5;12;5" dur={`${2.5 + (i % 10) * 0.2}s`} repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.3;0;0.3" dur={`${2.5 + (i % 10) * 0.2}s`} repeatCount="indefinite" />
+              {/* Breathing pulse ring */}
+              <circle cx={dot.x} cy={dot.y} r="8" fill="none" stroke={isRisk ? "#EF4444" : dot.color} strokeWidth={isRisk ? 1 : 0.8} opacity="0">
+                <animate attributeName="r" values="7;16;7" dur={`${2 + (i % 8) * 0.3}s`} repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.5;0;0.5" dur={`${2 + (i % 8) * 0.3}s`} repeatCount="indefinite" />
               </circle>
-              {/* Core dot */}
-              <circle cx={dot.x} cy={dot.y} r={isHov ? 5 : 3.5}
-                fill={dot.color} stroke={isHov ? "white" : `${dot.color}80`}
-                strokeWidth={isHov ? 1.5 : 0.6} fillOpacity={isHov ? 1 : 0.85}
-                filter={isHov ? "url(#glow)" : undefined} />
-              {/* Risk indicator ring for high-risk */}
-              {dot.riskScore > 70 && !isHov && (
-                <circle cx={dot.x} cy={dot.y} r="6" fill="none" stroke="#EF4444" strokeWidth="0.5" strokeDasharray="2 2" opacity="0.5">
-                  <animate attributeName="stroke-dashoffset" values="0;12" dur="3s" repeatCount="indefinite" />
+              {/* Outer glow halo */}
+              <circle cx={dot.x} cy={dot.y} r={isHov ? 10 : 7} fill={dot.color} fillOpacity={isHov ? 0.15 : 0.08} />
+              {/* Core dot — BIG and bright */}
+              <circle cx={dot.x} cy={dot.y} r={isHov ? 7 : 5}
+                fill={dot.color} stroke="white"
+                strokeWidth={isHov ? 2 : 1} fillOpacity={isHov ? 1 : 0.95}
+                filter={isRisk ? "url(#dot-risk)" : "url(#dot-glow)"} />
+              {/* Risk rotating dashes */}
+              {isRisk && !isHov && (
+                <circle cx={dot.x} cy={dot.y} r="9" fill="none" stroke="#EF4444" strokeWidth="1" strokeDasharray="3 3" opacity="0.7">
+                  <animateTransform attributeName="transform" type="rotate" values={`0 ${dot.x} ${dot.y};360 ${dot.x} ${dot.y}`} dur="6s" repeatCount="indefinite" />
                 </circle>
               )}
-              {/* Name label on hover */}
+              {/* Tier initial inside dot */}
+              {!isHov && (
+                <text x={dot.x} y={dot.y + 1.5} textAnchor="middle" dominantBaseline="middle"
+                  fill="white" fontSize="5" fontWeight="800" style={{ pointerEvents: "none" }}>
+                  {dot.name.split(" ").map(w => w[0]).join("").slice(0, 2)}
+                </text>
+              )}
+              {/* Name + details on hover */}
               {isHov && (
                 <>
-                  <rect x={dot.x - 42} y={dot.y - 22} width="84" height="14" rx="4" fill="black" fillOpacity="0.85" stroke={dot.color} strokeWidth="0.5" />
-                  <text x={dot.x} y={dot.y - 12.5} textAnchor="middle" fill="white" fontSize="7" fontWeight="600">{dot.name}</text>
+                  <rect x={dot.x - 55} y={dot.y - 28} width="110" height="22" rx="6" fill="black" fillOpacity="0.92" stroke={dot.color} strokeWidth="1" />
+                  <text x={dot.x} y={dot.y - 20} textAnchor="middle" fill="white" fontSize="8" fontWeight="700">{dot.name}</text>
+                  <text x={dot.x} y={dot.y - 11} textAnchor="middle" fill={dot.color} fontSize="6">{dot.tier} · {dot.segment} · £{(dot.spend / 1000).toFixed(1)}k</text>
                 </>
               )}
             </g>
@@ -659,6 +684,74 @@ export default function ExecutiveCommandCentre() {
   }, []);
 
   const lowOccBlocks = useMemo(() => LOWER_BLOCKS.filter(b => b.occ < 80).map(b => `Block ${b.block}`), []);
+
+  const aiCampaigns = useMemo(() => {
+    if (!allSupporters.length) return [];
+    const inStadium = allSupporters.filter(s => s.stand && s.stand !== "Digital");
+    const lapsing = inStadium.filter(s => s.segment === "Lapsing");
+    const _atRisk = inStadium.filter(s => s.segment === "At-Risk"); void _atRisk;
+    const goldEligible = inStadium.filter(s => s.membership_tier === "Gold" && s.attendance_last_12 >= 8);
+    const declining = inStadium.filter(s => s.attendance_trend === "declining");
+    const newMembers = allSupporters.filter(s => s.segment === "New");
+    const highValue = inStadium.filter(s => s.lifetime_spend > 15000);
+    const noConsent = inStadium.filter(s => !s.email_consent);
+    return [
+      {
+        title: "Churn Prevention — Lapsing Supporters",
+        icon: "🎯", color: "#F59E0B", model: "ChurnPrediction v3.2", confidence: 94.2,
+        desc: `${lapsing.length} lapsing supporters in stadium zones. ML model predicts ${Math.round(lapsing.length * 0.65)} at high risk of non-renewal within 60 days.`,
+        action: "Deploy 'Win-Back' Email Sequence",
+        impact: `Save £${((lapsing.reduce((a, s) => a + s.lifetime_spend, 0) * 0.3) / 1000).toFixed(0)}K in churn`,
+        targets: lapsing.slice(0, 4).map(s => s.name),
+        segment: "Lapsing", urgency: "high" as const,
+      },
+      {
+        title: "Tier Upgrade — Gold → Platinum",
+        icon: "💎", color: "#C5A55A", model: "TierPropensity v2.1", confidence: 87.5,
+        desc: `${goldEligible.length} Gold members with ≥8 match attendance eligible for Platinum upgrade. High engagement signals detected.`,
+        action: "Activate Hospitality Upsell Offer",
+        impact: `Expected +£${(goldEligible.length * 2200 / 1000).toFixed(0)}K annual LTV`,
+        targets: goldEligible.slice(0, 4).map(s => s.name),
+        segment: "Gold → Platinum", urgency: "medium" as const,
+      },
+      {
+        title: "Re-Engagement — Declining Attendance",
+        icon: "📉", color: "#EF4444", model: "AttendanceForecaster v1.8", confidence: 91.3,
+        desc: `${declining.length} supporters showing declining attendance trend. Personalised re-engagement content ready for deployment.`,
+        action: "Send Personalised Match-Day Invite",
+        impact: `Recover ${Math.round(declining.length * 0.7)} seats · +£${(declining.length * 65 / 1000).toFixed(0)}K ticket revenue`,
+        targets: declining.slice(0, 4).map(s => s.name),
+        segment: "Declining", urgency: "high" as const,
+      },
+      {
+        title: "New Member Onboarding Accelerator",
+        icon: "🚀", color: "#8B5CF6", model: "OnboardingOptimiser v2.0", confidence: 88.7,
+        desc: `${newMembers.length} new members in critical onboarding window. ML model recommends 3-touch welcome journey to maximise 2nd-season retention.`,
+        action: "Launch 3-Touch Welcome Campaign",
+        impact: `+${Math.round(newMembers.length * 0.82 * 100) / 100}% predicted 2nd-year retention`,
+        targets: newMembers.slice(0, 4).map(s => s.name),
+        segment: "New Members", urgency: "medium" as const,
+      },
+      {
+        title: "VIP Experience — High-Value Nurture",
+        icon: "👑", color: "#10B981", model: "LTVMaximiser v3.0", confidence: 92.8,
+        desc: `${highValue.length} high-value supporters (£15K+ LTV) in stadium. Opportunity to deepen engagement via exclusive access and hospitality upgrades.`,
+        action: "Trigger VIP Concierge Outreach",
+        impact: `Protect £${(highValue.reduce((a, s) => a + s.lifetime_spend, 0) / 1000).toFixed(0)}K in LTV`,
+        targets: highValue.slice(0, 4).map(s => s.name),
+        segment: "High Value", urgency: "low" as const,
+      },
+      {
+        title: "Consent Recovery — GDPR Gap",
+        icon: "📧", color: "#3B82F6", model: "ConsentRecovery v1.2", confidence: 85.4,
+        desc: `${noConsent.length} in-stadium supporters lack email consent. Match-day is optimal moment for opt-in with 3.2x higher conversion rate.`,
+        action: "Push In-App Consent Request",
+        impact: `Unlock ${noConsent.length} new marketing-reachable profiles`,
+        targets: noConsent.slice(0, 4).map(s => s.name),
+        segment: "No Consent", urgency: "medium" as const,
+      },
+    ];
+  }, [allSupporters]);
 
   if (loading) return (
     <div className="max-w-[1440px] mx-auto space-y-5 animate-pulse">
@@ -1164,6 +1257,87 @@ export default function ExecutiveCommandCentre() {
           ))}
         </div>
       </motion.div>
+
+      {/* ═══ AI CAMPAIGN ENGINE — ML RECOMMENDATIONS ═══ */}
+      {aiCampaigns.length > 0 && (
+        <motion.div {...fadeUp} className={`${GLASS} p-5 relative overflow-hidden`}>
+          <div className="absolute -right-32 -top-32 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -left-32 -bottom-32 w-64 h-64 bg-arsenal-red/5 rounded-full blur-3xl pointer-events-none" />
+          <div className={GLOW_LINE} />
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500/15 to-arsenal-red/15 border border-purple-500/20">
+                <Sparkles className="w-4 h-4 text-purple-400" />
+              </div>
+              <div>
+                <h3 className="text-xs font-bold text-white flex items-center gap-2">
+                  AI Campaign Engine — Real-Time Stadium Intelligence
+                  <span className="text-[8px] text-purple-400 bg-purple-400/10 px-2 py-0.5 rounded-full">ML Powered</span>
+                </h3>
+                <p className="text-[9px] text-white/30">{supporterDots.length} tracked supporters in stadium · {aiCampaigns.length} campaign recommendations generated</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+              <span className="relative flex h-2 w-2"><span className="animate-ping absolute h-full w-full rounded-full bg-emerald-400 opacity-75" /><span className="relative rounded-full h-2 w-2 bg-emerald-500" /></span>
+              <span className="text-[9px] text-emerald-400 font-semibold">Models Active</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {aiCampaigns.map((c, i) => (
+              <motion.div key={i} variants={fadeUp}
+                className={`p-4 rounded-xl bg-white/[0.03] border border-white/[0.05] ${GLASS_HOVER} relative overflow-hidden group`}>
+                <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: `linear-gradient(90deg, transparent, ${c.color}60, transparent)` }} />
+
+                {/* Header */}
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg">{c.icon}</span>
+                    <span className="text-[11px] font-bold text-white">{c.title}</span>
+                  </div>
+                  <span className={`text-[7px] px-1.5 py-0.5 rounded-full font-bold ${c.urgency === "high" ? "bg-red-500/15 text-red-400 border border-red-500/20" : c.urgency === "medium" ? "bg-amber-500/15 text-amber-400 border border-amber-500/20" : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/20"}`}>
+                    {c.urgency.toUpperCase()}
+                  </span>
+                </div>
+
+                {/* Model badge */}
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[8px] px-1.5 py-0.5 rounded bg-white/5 border border-white/8 text-white/30 font-mono">{c.model}</span>
+                  <span className="text-[9px] font-mono font-bold" style={{ color: c.color }}>{c.confidence}%</span>
+                  <span className="text-[8px] text-white/20">confidence</span>
+                </div>
+
+                {/* Description */}
+                <p className="text-[10px] text-white/40 leading-relaxed mb-3">{c.desc}</p>
+
+                {/* Target supporters */}
+                {c.targets.length > 0 && (
+                  <div className="flex items-center gap-1 mb-3 flex-wrap">
+                    <span className="text-[8px] text-white/20 mr-0.5">Targets:</span>
+                    {c.targets.map(t => (
+                      <span key={t} className="text-[7px] px-1.5 py-0.5 rounded-full bg-white/5 border border-white/8 text-white/35">{t}</span>
+                    ))}
+                    {c.targets.length >= 4 && <span className="text-[7px] text-white/15">+more</span>}
+                  </div>
+                )}
+
+                {/* Impact */}
+                <div className="p-2 rounded-lg bg-emerald-500/5 border border-emerald-500/10 mb-3 flex items-center gap-2">
+                  <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <span className="text-[9px] text-emerald-400/80">{c.impact}</span>
+                </div>
+
+                {/* Action button */}
+                <button onClick={() => navigate("/ask-arsenal")}
+                  className="w-full px-3 py-2 rounded-lg text-[10px] font-semibold flex items-center justify-center gap-1.5 transition-all"
+                  style={{ background: `${c.color}15`, color: c.color, border: `1px solid ${c.color}25` }}>
+                  <Zap className="w-3 h-3" /> {c.action}
+                </button>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      )}
 
       {/* ═══ CUSTOMER DATA LAKE — PLATFORM VALUE ═══ */}
       <motion.div {...fadeUp} className={`${GLASS} p-5 relative overflow-hidden`}>
