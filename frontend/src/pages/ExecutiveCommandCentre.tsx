@@ -85,6 +85,60 @@ const FALLBACK_FIXTURE: FixtureAPI = {
   },
 };
 
+const M = "https://media.api-sports.io/football";
+const T = (id: number) => `${M}/teams/${id}.png`;
+const P = (id: number) => `${M}/players/${id}.png`;
+
+const mkStanding = (rank: number, id: number, name: string, p: number, w: number, d: number, l: number, gf: number, ga: number, pts: number, form: string): StandingRow => ({
+  rank, team: { id, name, logo: T(id) }, points: pts, goalsDiff: gf - ga, form,
+  all: { played: p, win: w, draw: d, lose: l, goals: { for: gf, against: ga } },
+});
+
+const FALLBACK_STANDINGS: StandingRow[] = [
+  mkStanding(1, 42, "Arsenal", 16, 13, 2, 1, 42, 12, 41, "WWDWW"),
+  mkStanding(2, 40, "Liverpool", 16, 12, 3, 1, 38, 14, 39, "WDWWW"),
+  mkStanding(3, 50, "Manchester City", 16, 11, 2, 3, 35, 18, 35, "LWWDW"),
+  mkStanding(4, 49, "Chelsea", 16, 10, 3, 3, 33, 19, 33, "WDWLW"),
+  mkStanding(5, 66, "Aston Villa", 16, 9, 4, 3, 30, 20, 31, "DWWWL"),
+  mkStanding(6, 34, "Newcastle", 16, 9, 3, 4, 28, 18, 30, "WLWDW"),
+  mkStanding(7, 47, "Tottenham", 16, 8, 3, 5, 32, 24, 27, "LWWDL"),
+  mkStanding(8, 33, "Manchester Utd", 16, 7, 4, 5, 22, 20, 25, "DLWWD"),
+];
+
+const FALLBACK_RESULTS: FixtureAPI[] = [
+  { fixture: { id: 1, date: "2026-12-07", venue: { name: "Emirates Stadium" } }, league: { name: "PL" }, teams: { home: { id: 42, name: "Arsenal", logo: T(42) }, away: { id: 36, name: "Fulham", logo: T(36) } }, goals: { home: 3, away: 0 } },
+  { fixture: { id: 2, date: "2026-11-30", venue: { name: "Goodison Park" } }, league: { name: "PL" }, teams: { home: { id: 45, name: "Everton", logo: T(45) }, away: { id: 42, name: "Arsenal", logo: T(42) } }, goals: { home: 0, away: 2 } },
+  { fixture: { id: 3, date: "2026-11-23", venue: { name: "Emirates Stadium" } }, league: { name: "PL" }, teams: { home: { id: 42, name: "Arsenal", logo: T(42) }, away: { id: 34, name: "Newcastle", logo: T(34) } }, goals: { home: 1, away: 1 } },
+  { fixture: { id: 4, date: "2026-11-09", venue: { name: "Emirates Stadium" } }, league: { name: "PL" }, teams: { home: { id: 42, name: "Arsenal", logo: T(42) }, away: { id: 47, name: "Tottenham", logo: T(47) } }, goals: { home: 3, away: 2 } },
+  { fixture: { id: 5, date: "2026-11-02", venue: { name: "Anfield" } }, league: { name: "PL" }, teams: { home: { id: 40, name: "Liverpool", logo: T(40) }, away: { id: 42, name: "Arsenal", logo: T(42) } }, goals: { home: 1, away: 2 } },
+];
+
+const FALLBACK_SQUAD: SquadPlayer[] = [
+  { id: 162002, name: "David Raya", position: "Goalkeeper", number: 22, photo: P(162002) },
+  { id: 1161, name: "Ben White", position: "Defender", number: 4, photo: P(1161) },
+  { id: 46723, name: "William Saliba", position: "Defender", number: 2, photo: P(46723) },
+  { id: 46097, name: "Gabriel Magalhães", position: "Defender", number: 6, photo: P(46097) },
+  { id: 2933, name: "Jurriën Timber", position: "Defender", number: 12, photo: P(2933) },
+  { id: 2932, name: "Declan Rice", position: "Midfielder", number: 41, photo: P(2932) },
+  { id: 874, name: "Thomas Partey", position: "Midfielder", number: 5, photo: P(874) },
+  { id: 1460, name: "Bukayo Saka", position: "Attacker", number: 7, photo: P(1460) },
+  { id: 1100, name: "Martin Ødegaard", position: "Midfielder", number: 8, photo: P(1100) },
+  { id: 284324, name: "Kai Havertz", position: "Attacker", number: 29, photo: P(284324) },
+  { id: 1826, name: "Gabriel Jesus", position: "Attacker", number: 9, photo: P(1826) },
+  { id: 903, name: "Leandro Trossard", position: "Attacker", number: 19, photo: P(903) },
+  { id: 180, name: "Jakub Kiwior", position: "Defender", number: 15, photo: P(180) },
+  { id: 22220, name: "Oleksandr Zinchenko", position: "Defender", number: 35, photo: P(22220) },
+  { id: 290721, name: "Ethan Nwaneri", position: "Midfielder", number: 53, photo: P(290721) },
+];
+
+const SEASON_STATS = {
+  played: 16, won: 13, drawn: 2, lost: 1, goalsFor: 42, goalsAgainst: 12,
+  cleanSheets: 9, possession: 62.3, passAccuracy: 89.1, xG: 38.7, xGA: 14.2,
+  topScorer: { name: "Saka", goals: 11, photo: P(1460) },
+  topAssist: { name: "Ødegaard", assists: 9, photo: P(1100) },
+  topRated: { name: "Saliba", rating: "7.82", photo: P(46723) },
+};
+
 /* ═══════════════════════════════════════════════════════════════════════════ */
 /*  HELPERS                                                                   */
 /* ═══════════════════════════════════════════════════════════════════════════ */
@@ -423,10 +477,23 @@ export default function ExecutiveCommandCentre() {
     ]);
     setKpis(kR.status === "fulfilled" ? kR.value : FALLBACK_KPIS);
     setUtil(uR.status === "fulfilled" && Array.isArray(uR.value) ? uR.value : FALLBACK_UTIL);
-    if (nR.status === "fulfilled") { const r = nR.value?.response; if (Array.isArray(r) && r.length) setNextFixture(r[0]); }
-    if (stR.status === "fulfilled") { const r = stR.value?.response; if (Array.isArray(r) && r.length) { const rows = r[0]?.league?.standings?.[0]; if (Array.isArray(rows)) setStandings(rows.slice(0, 8)); } }
-    if (sqR.status === "fulfilled") { const r = sqR.value?.response; if (Array.isArray(r) && r.length) setSquad((r[0]?.players || []).slice(0, 25)); }
-    if (rrR.status === "fulfilled") { const r = rrR.value?.response; if (Array.isArray(r)) setRecentResults(r.slice(0, 6)); }
+
+    let gotFixture = false;
+    if (nR.status === "fulfilled") { const r = nR.value?.response; if (Array.isArray(r) && r.length) { setNextFixture(r[0]); gotFixture = true; } }
+    if (!gotFixture) setNextFixture(FALLBACK_FIXTURE);
+
+    let gotStandings = false;
+    if (stR.status === "fulfilled") { const r = stR.value?.response; if (Array.isArray(r) && r.length) { const rows = r[0]?.league?.standings?.[0]; if (Array.isArray(rows) && rows.length) { setStandings(rows.slice(0, 8)); gotStandings = true; } } }
+    if (!gotStandings) setStandings(FALLBACK_STANDINGS);
+
+    let gotSquad = false;
+    if (sqR.status === "fulfilled") { const r = sqR.value?.response; if (Array.isArray(r) && r.length) { const pl = r[0]?.players; if (Array.isArray(pl) && pl.length) { setSquad(pl.slice(0, 25)); gotSquad = true; } } }
+    if (!gotSquad) setSquad(FALLBACK_SQUAD);
+
+    let gotResults = false;
+    if (rrR.status === "fulfilled") { const r = rrR.value?.response; if (Array.isArray(r) && r.length) { setRecentResults(r.slice(0, 6)); gotResults = true; } }
+    if (!gotResults) setRecentResults(FALLBACK_RESULTS);
+
     setLoading(false);
   }, []);
 
@@ -556,31 +623,25 @@ export default function ExecutiveCommandCentre() {
           <div className="flex items-center gap-2 text-[10px] text-white/35 uppercase tracking-widest mb-3">
             <Trophy className="w-3.5 h-3.5" /> Premier League
           </div>
-          {standings.length > 0 ? (
-            <>
-              <div className="flex text-[8px] text-white/20 uppercase tracking-wider pb-1 border-b border-white/5 mb-0.5">
-                <span className="w-4">#</span><span className="flex-1">Team</span><span className="w-5 text-center">P</span><span className="w-5 text-center">W</span><span className="w-5 text-center">GD</span><span className="w-7 text-right">Pts</span>
+          <div className="flex text-[8px] text-white/20 uppercase tracking-wider pb-1 border-b border-white/5 mb-0.5">
+            <span className="w-4">#</span><span className="flex-1">Team</span><span className="w-5 text-center">P</span><span className="w-5 text-center">W</span><span className="w-5 text-center">GD</span><span className="w-7 text-right">Pts</span>
+          </div>
+          {standings.map((row) => {
+            const a = row.team.id === 42;
+            return (
+              <div key={row.rank} className={`flex items-center py-1 text-[10px] rounded px-0.5 ${a ? "bg-arsenal-red/10 border border-arsenal-red/15" : "hover:bg-white/[0.02]"} transition-colors`}>
+                <span className={`w-4 font-mono text-[9px] ${a ? "text-arsenal-gold font-bold" : "text-white/25"}`}>{row.rank}</span>
+                <div className="flex items-center gap-1 flex-1 min-w-0">
+                  <img src={row.team.logo} alt="" className="w-3.5 h-3.5 object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                  <span className={`truncate text-[10px] ${a ? "text-white font-semibold" : "text-white/50"}`}>{row.team.name}</span>
+                </div>
+                <span className="w-5 text-center font-mono text-white/25">{row.all.played}</span>
+                <span className="w-5 text-center font-mono text-white/35">{row.all.win}</span>
+                <span className={`w-5 text-center font-mono ${row.goalsDiff > 0 ? "text-emerald-400/70" : "text-rose-400/70"}`}>{row.goalsDiff > 0 ? `+${row.goalsDiff}` : row.goalsDiff}</span>
+                <span className={`w-7 text-right font-mono font-bold ${a ? "text-arsenal-gold" : "text-white/60"}`}>{row.points}</span>
               </div>
-              {standings.map((row) => {
-                const a = row.team.id === 42;
-                return (
-                  <div key={row.rank} className={`flex items-center py-1 text-[10px] rounded px-0.5 ${a ? "bg-arsenal-red/10 border border-arsenal-red/15" : "hover:bg-white/[0.02]"} transition-colors`}>
-                    <span className={`w-4 font-mono text-[9px] ${a ? "text-arsenal-gold font-bold" : "text-white/25"}`}>{row.rank}</span>
-                    <div className="flex items-center gap-1 flex-1 min-w-0">
-                      <img src={row.team.logo} alt="" className="w-3.5 h-3.5 object-contain" />
-                      <span className={`truncate text-[10px] ${a ? "text-white font-semibold" : "text-white/50"}`}>{row.team.name}</span>
-                    </div>
-                    <span className="w-5 text-center font-mono text-white/25">{row.all.played}</span>
-                    <span className="w-5 text-center font-mono text-white/35">{row.all.win}</span>
-                    <span className={`w-5 text-center font-mono ${row.goalsDiff > 0 ? "text-emerald-400/70" : "text-rose-400/70"}`}>{row.goalsDiff > 0 ? `+${row.goalsDiff}` : row.goalsDiff}</span>
-                    <span className={`w-7 text-right font-mono font-bold ${a ? "text-arsenal-gold" : "text-white/60"}`}>{row.points}</span>
-                  </div>
-                );
-              })}
-            </>
-          ) : (
-            <div className="text-center py-6 text-white/20 text-xs">Loading standings…</div>
-          )}
+            );
+          })}
 
           {recentResults.length > 0 && (
             <div className="mt-3 pt-2 border-t border-white/5">
@@ -634,6 +695,54 @@ export default function ExecutiveCommandCentre() {
         })}
       </motion.div>
 
+      {/* ═══ SEASON PERFORMANCE + TOP PERFORMERS ═══ */}
+      <motion.div {...fadeUp} className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+        {[
+          { label: "Played", val: SEASON_STATS.played, sub: "", color: "text-white" },
+          { label: "Won", val: SEASON_STATS.won, sub: `${((SEASON_STATS.won / SEASON_STATS.played) * 100).toFixed(0)}%`, color: "text-emerald-400" },
+          { label: "Drawn", val: SEASON_STATS.drawn, sub: "", color: "text-amber-400" },
+          { label: "Lost", val: SEASON_STATS.lost, sub: "", color: "text-rose-400" },
+          { label: "Goals", val: `${SEASON_STATS.goalsFor}:${SEASON_STATS.goalsAgainst}`, sub: `+${SEASON_STATS.goalsFor - SEASON_STATS.goalsAgainst} GD`, color: "text-emerald-400" },
+          { label: "Clean Sheets", val: SEASON_STATS.cleanSheets, sub: `${((SEASON_STATS.cleanSheets / SEASON_STATS.played) * 100).toFixed(0)}%`, color: "text-blue-400" },
+          { label: "Avg Poss.", val: `${SEASON_STATS.possession}%`, sub: "", color: "text-purple-400" },
+          { label: "xG / xGA", val: `${SEASON_STATS.xG}`, sub: `xGA ${SEASON_STATS.xGA}`, color: "text-teal-400" },
+        ].map((s, i) => (
+          <div key={i} className={`${GLASS_SM} p-2.5 text-center relative overflow-hidden`}>
+            <div className={GLOW_LINE} />
+            <p className="text-[7px] text-white/25 uppercase tracking-wider mb-0.5">{s.label}</p>
+            <p className={`font-mono text-base font-bold ${s.color}`}>{s.val}</p>
+            {s.sub && <p className="text-[8px] text-white/25 font-mono">{s.sub}</p>}
+          </div>
+        ))}
+      </motion.div>
+
+      {/* Top Performers Strip */}
+      <motion.div {...fadeUp} className={`${GLASS} p-4 relative overflow-hidden`}>
+        <div className={GOLD_LINE} />
+        <div className="flex items-center gap-2 text-[10px] text-white/35 uppercase tracking-widest mb-3">
+          <Trophy className="w-3.5 h-3.5 text-arsenal-gold" /> Season Top Performers
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            { title: "Top Scorer", name: SEASON_STATS.topScorer.name, stat: `${SEASON_STATS.topScorer.goals} goals`, photo: SEASON_STATS.topScorer.photo, accent: "#EF0107" },
+            { title: "Top Assists", name: SEASON_STATS.topAssist.name, stat: `${SEASON_STATS.topAssist.assists} assists`, photo: SEASON_STATS.topAssist.photo, accent: "#3B82F6" },
+            { title: "Highest Rated", name: SEASON_STATS.topRated.name, stat: `${SEASON_STATS.topRated.rating} avg`, photo: SEASON_STATS.topRated.photo, accent: "#9C824A" },
+          ].map((p, i) => (
+            <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.05] hover:bg-white/[0.06] transition-all cursor-pointer" onClick={() => navigate("/players")}>
+              <div className="relative">
+                <img src={p.photo} alt={p.name} className="w-11 h-11 rounded-full object-cover border-2 bg-white/5" style={{ borderColor: `${p.accent}50` }}
+                  onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.3"; }} />
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[7px] px-1.5 py-0.5 rounded-full font-bold text-white whitespace-nowrap" style={{ background: p.accent }}>{p.stat}</span>
+              </div>
+              <div>
+                <p className="text-[9px] text-white/30 uppercase tracking-wider">{p.title}</p>
+                <p className="text-sm font-bold text-white">{p.name}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+
       {/* ═══ MIDDLE ROW: Squad + Chart + Revenue ═══ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
@@ -648,21 +757,17 @@ export default function ExecutiveCommandCentre() {
               All <ChevronRight className="w-2.5 h-2.5" />
             </button>
           </div>
-          {squad.length > 0 ? (
-            <div className="grid grid-cols-5 gap-1.5">
-              {squad.slice(0, 15).map((p) => (
-                <div key={p.id} className="flex flex-col items-center gap-0.5 group/p cursor-pointer" onClick={() => navigate("/players")}>
-                  <div className="relative">
-                    <img src={p.photo} alt={p.name} className="w-9 h-9 rounded-full object-cover border border-white/8 group-hover/p:border-arsenal-red/40 transition-colors bg-white/5" />
-                    {p.number != null && <span className="absolute -bottom-0.5 -right-0.5 text-[6px] font-mono font-bold text-white bg-arsenal-red/70 rounded-full w-3 h-3 flex items-center justify-center">{p.number}</span>}
-                  </div>
-                  <span className="text-[7px] text-white/30 text-center leading-tight truncate w-full group-hover/p:text-white/60 transition-colors">{p.name.split(" ").pop()}</span>
+          <div className="grid grid-cols-5 gap-1.5">
+            {squad.slice(0, 15).map((p) => (
+              <div key={p.id} className="flex flex-col items-center gap-0.5 group/p cursor-pointer" onClick={() => navigate("/players")}>
+                <div className="relative">
+                  <img src={p.photo} alt={p.name} className="w-9 h-9 rounded-full object-cover border border-white/8 group-hover/p:border-arsenal-red/40 transition-colors bg-white/5" onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.3"; }} />
+                  {p.number != null && <span className="absolute -bottom-0.5 -right-0.5 text-[6px] font-mono font-bold text-white bg-arsenal-red/70 rounded-full w-3 h-3 flex items-center justify-center">{p.number}</span>}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="flex items-center justify-center h-28 text-white/15 text-xs">Loading squad…</div>
-          )}
+                <span className="text-[7px] text-white/30 text-center leading-tight truncate w-full group-hover/p:text-white/60 transition-colors">{p.name.split(" ").pop()}</span>
+              </div>
+            ))}
+          </div>
         </motion.div>
 
         {/* Utilisation Chart */}
