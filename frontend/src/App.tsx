@@ -22,6 +22,7 @@ import { lazy, Suspense } from "react";
 /* ── CTO Demo pages (lazy-loaded) ── */
 const ExecutiveCommandCentre = lazy(() => import("./pages/ExecutiveCommandCentre"));
 const AskArsenal = lazy(() => import("./pages/AskArsenal"));
+const SupporterHub = lazy(() => import("./pages/SupporterHub"));
 const GoldenSupporter360 = lazy(() => import("./pages/GoldenSupporter360"));
 const SupporterServices = lazy(() => import("./pages/SupporterServices"));
 const SupporterEngagement = lazy(() => import("./pages/SupporterEngagement"));
@@ -42,6 +43,7 @@ function App() {
           {/* CTO Demo Flow */}
           <Route path="/" element={<ExecutiveCommandCentre />} />
           <Route path="/ask-arsenal" element={<AskArsenal />} />
+          <Route path="/supporter-360" element={<SupporterHub />} />
           <Route path="/supporter/:goldenId" element={<GoldenSupporter360 />} />
           <Route path="/supporter-services" element={<SupporterServices />} />
           <Route path="/supporter-engagement" element={<SupporterEngagement />} />

@@ -150,6 +150,12 @@ async def golden_record(golden_id: str):
 # 4. Search supporters
 # ---------------------------------------------------------------------------
 
+@router.get("/all")
+async def all_supporters():
+    """Return all golden supporters for the Supporter Hub."""
+    return {"count": len(GOLDEN_SUPPORTERS), "supporters": GOLDEN_SUPPORTERS}
+
+
 @router.get("/search")
 async def search(q: str = Query(..., min_length=1, description="Name or Golden ID fragment")):
     """Search supporters by name or golden supporter ID (case-insensitive)."""

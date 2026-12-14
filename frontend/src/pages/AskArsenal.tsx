@@ -43,11 +43,14 @@ interface AgentConfig {
   colorRgb: string;
   gradient: string;
   questions: string[];
+  spaceId: string;
 }
 
 /* ------------------------------------------------------------------ */
 /*  Agent Definitions                                                   */
 /* ------------------------------------------------------------------ */
+
+const WORKSPACE_URL = "https://fevm-serverless-stable-1acr1x.cloud.databricks.com";
 
 const AGENTS: AgentConfig[] = [
   {
@@ -58,6 +61,7 @@ const AGENTS: AgentConfig[] = [
     color: "#9C824A",
     colorRgb: "156,130,74",
     gradient: "from-[#9C824A] to-[#B8964F]",
+    spaceId: "01f1b9fe891814be841d05a418e8b32d",
     questions: [
       "Which Gold members have attendance declining >20% this season?",
       "Show me the full identity resolution for Alex Morgan AFC-100482",
@@ -75,6 +79,7 @@ const AGENTS: AgentConfig[] = [
     color: "#EF0107",
     colorRgb: "239,1,7",
     gradient: "from-[#EF0107] to-[#C70006]",
+    spaceId: "01f1f7a408f5111cb03b1397fbec1283",
     questions: [
       "Why is Clock End lower tier utilisation below 80%?",
       "Show block-by-block occupancy for the Chelsea fixture",
@@ -92,6 +97,7 @@ const AGENTS: AgentConfig[] = [
     color: "#10B981",
     colorRgb: "16,185,129",
     gradient: "from-[#10B981] to-[#059669]",
+    spaceId: "01f1f7a4094c1f3786c7fd3fa7473683",
     questions: [
       "What is the YoY matchday revenue trend by category?",
       "Which retail products have the highest margin per supporter?",
@@ -109,6 +115,7 @@ const AGENTS: AgentConfig[] = [
     color: "#3B82F6",
     colorRgb: "59,130,246",
     gradient: "from-[#3B82F6] to-[#2563EB]",
+    spaceId: "01f1f7a4099d1bef9761328727efdb14",
     questions: [
       "How does Saka's xG per 90 compare to the league top 10?",
       "What formation has the highest win percentage this season?",
@@ -426,6 +433,11 @@ export default function AskArsenal() {
               <p className="text-xs text-white/40">Multi-agent intelligence powered by Databricks Genie</p>
             </div>
           </div>
+          <a href={`${WORKSPACE_URL}/genie/spaces/${agent.spaceId}`} target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-[10px] text-white/40 hover:text-white/70 hover:bg-white/[0.08] transition-all">
+            <Database className="w-3 h-3" />
+            Open in Databricks Genie
+          </a>
         </div>
       </motion.div>
 

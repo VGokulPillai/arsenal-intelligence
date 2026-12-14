@@ -28,7 +28,7 @@ import { useGenie } from "../contexts/GenieContext";
 const navItems = [
   { path: "/", label: "Executive Command Centre", icon: LayoutDashboard },
   { path: "/ask-arsenal", label: "Ask Arsenal", icon: MessageSquare },
-  { path: "/supporter/AFC-100482", label: "Supporter 360", icon: UserCircle },
+  { path: "/supporter-360", label: "Supporter 360", icon: UserCircle },
   { path: "/supporter-services", label: "Supporter Services", icon: Headphones },
   { path: "/supporter-engagement", label: "Engagement", icon: Target },
   { path: "/football", label: "Live Football Data", icon: Globe },
