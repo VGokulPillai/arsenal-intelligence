@@ -178,133 +178,120 @@ const stagger = { animate: { transition: { staggerChildren: 0.06 } } };
 /*  SUPPORTER DOT HELPERS                                                     */
 /* ═══════════════════════════════════════════════════════════════════════════ */
 
-function simpleHash(str: string): number {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
-  return Math.abs(h);
-}
-
 const TIER_DOT_COLORS: Record<string, string> = {
   Platinum: "#C5A55A", Gold: "#DAA520", Silver: "#C0C0C0",
   Red: "#EF0107", Bronze: "#CD7F32", Digital: "#3B82F6",
 };
 
-/* 73 supporters — embedded for guaranteed rendering (no API dependency for dots) */
-/* [id, name, tier, segment, stand, fanGroup, risk, spend, attendance] */
-const SD: Array<[string,string,string,string,string,string,number,number,number]> = [
-["AFC-100482","Alex Morgan","Gold","Lapsing","East Stand","East Stand Family",68,12480,8],
-["AFC-100156","Sarah Patel","Gold","Lapsing","East Stand","East Stand Family",72,8640,5],
-["AFC-100891","James Wilson","Digital","Engaged","Digital","Global Gunners",45,1240,2],
-["AFC-100234","Emily Roberts","Silver","Engaged","Digital","Global Gunners",38,4820,3],
-["AFC-100003","David Thompson","Platinum","Loyalist","West Stand","West Stand Corporate",5,42600,12],
-["AFC-100047","Priya Sharma","Gold","Loyalist","North Bank","North Bank Loyal",12,11200,10],
-["AFC-100112","Michael O'Brien","Silver","At-Risk","Clock End","Clock End Ultras",82,5400,4],
-["AFC-100198","Chen Wei","Silver","Engaged","Digital","Global Gunners",30,3100,1],
-["AFC-100305","Rachel Green","Bronze","At-Risk","East Stand","East Stand Family",91,860,1],
-["AFC-100410","Marcus Johnson","Gold","Loyalist","Clock End","Clock End Ultras",8,9800,11],
-["AFC-100521","Fatima Al-Hassan","Platinum","Loyalist","Club Level","Club Level Members",3,36200,12],
-["AFC-100634","Tom Clarke","Bronze","New","North Bank","North Bank Loyal",35,480,3],
-["AFC-100718","Sophie Turner","Gold","Loyalist","East Stand","East Stand Family",18,10100,9],
-["AFC-100799","Daniel Kim","Digital","New","Digital","Global Gunners",22,320,0],
-["AFC-100850","Laura Mitchell","Silver","Lapsing","North Bank","North Bank Loyal",65,6200,6],
-["AFC-100923","Robert Evans","Platinum","Loyalist","West Stand","West Stand Corporate",10,38900,11],
-["AFC-101002","Aisha Okafor","Digital","New","Digital","Global Gunners",20,540,0],
-["AFC-101078","Peter Wright","Gold","At-Risk","Clock End","Clock End Ultras",94,13400,3],
-["AFC-101145","Hannah Lewis","Silver","Engaged","North Bank","North Bank Loyal",15,5800,7],
-["AFC-101210","Oliver Brown","Bronze","New","Clock End","Clock End Ultras",28,220,2],
-["AFC-102001","Jack Wilkinson","Gold","Loyalist","North Bank","North Bank Loyal",7,14200,11],
-["AFC-102002","Amara Diallo","Gold","Loyalist","North Bank","North Bank Loyal",10,11800,10],
-["AFC-102003","Billy Henderson","Red","Loyalist","North Bank","North Bank Loyal",5,6400,12],
-["AFC-102004","Zara Hussain","Silver","Engaged","North Bank","North Bank Loyal",18,5100,8],
-["AFC-102005","Connor McCarthy","Red","Loyalist","North Bank","North Bank Loyal",12,7200,10],
-["AFC-102010","Danny Reeves","Red","Loyalist","Clock End","Clock End Ultras",4,8900,12],
-["AFC-102011","Yusuf Ahmed","Gold","Loyalist","Clock End","Clock End Ultras",9,10400,11],
-["AFC-102012","Gemma Taylor","Silver","Lapsing","Clock End","Clock End Ultras",55,3800,7],
-["AFC-102013","Liam O'Sullivan","Red","At-Risk","Clock End","Clock End Ultras",78,5600,4],
-["AFC-102020","Rebecca Adams","Gold","Engaged","East Stand","East Stand Family",20,9200,7],
-["AFC-102021","Mohammed Khan","Silver","Engaged","East Stand","East Stand Family",25,4600,6],
-["AFC-102022","Karen Phillips","Gold","Loyalist","East Stand","East Stand Family",11,15600,9],
-["AFC-102023","Tariq Hassan","Bronze","New","East Stand","East Stand Family",22,680,4],
-["AFC-102024","Isla Campbell","Silver","At-Risk","East Stand","East Stand Family",85,3200,3],
-["AFC-102030","Victoria Hartley","Platinum","Loyalist","West Stand","West Stand Corporate",6,48200,10],
-["AFC-102031","Richard Pemberton","Platinum","Loyalist","West Stand","West Stand Corporate",8,52800,8],
-["AFC-102032","Natalie Cheng","Gold","Lapsing","West Stand","West Stand Corporate",42,8400,5],
-["AFC-102033","Sebastian Moore","Platinum","Loyalist","West Stand","West Stand Corporate",4,44600,11],
-["AFC-102040","Elizabeth Whitmore","Platinum","Loyalist","Club Level","Club Level Members",9,39800,9],
-["AFC-102041","Andrew Blackwood","Gold","Lapsing","Club Level","Club Level Members",48,12600,7],
-["AFC-102042","Mei Lin Wong","Platinum","Loyalist","Club Level","Club Level Members",14,56200,6],
-["AFC-102050","Kenji Tanaka","Digital","Engaged","Digital","Global Gunners",15,820,1],
-["AFC-102051","Maria Santos","Digital","New","Digital","Global Gunners",18,440,0],
-["AFC-102052","Chris Okonkwo","Digital","Engaged","Digital","Global Gunners",12,960,0],
-["AFC-102053","Raj Patel","Silver","Engaged","Digital","Global Gunners",20,2800,2],
-["AFC-102054","Park Ji-Yeon","Digital","New","Digital","Global Gunners",16,380,0],
-["AFC-102055","Ahmed Al-Rashid","Gold","Engaged","Digital","Global Gunners",25,7800,3],
-["AFC-102060","Tanya Brooks","Silver","At-Risk","East Stand","East Stand Family",88,2400,2],
-["AFC-102061","Patrick Gallagher","Gold","At-Risk","North Bank","North Bank Loyal",96,16800,1],
-["AFC-102062","Nadia Kowalski","Bronze","New","Digital","Global Gunners",30,180,1],
-["AFC-102063","Wayne Fletcher","Red","Loyalist","Clock End","Clock End Ultras",14,7400,9],
-["AFC-102064","Sophia Nguyen","Digital","New","Digital","Global Gunners",19,520,0],
-["AFC-102065","George Papadopoulos","Silver","Lapsing","Digital","Global Gunners",52,5800,5],
-["AFC-102066","Fiona MacGregor","Gold","Loyalist","West Stand","West Stand Corporate",11,13200,10],
-["AFC-102067","Luis Fernandez","Silver","Engaged","Digital","Global Gunners",28,3400,4],
-["AFC-102068","Shaun Bennett","Red","Lapsing","Clock End","Clock End Ultras",58,6100,6],
-["AFC-102069","Nina Petrova","Digital","New","Digital","Global Gunners",24,260,0],
-["AFC-102070","Tony Moretti","Bronze","New","Digital","Global Gunners",32,120,0],
-["AFC-103001","Jake Sullivan","Red","Loyalist","Clock End","Clock End Ultras",25,3200,7],
-["AFC-103002","Nadia Petrova","Platinum","Loyalist","West Stand","West Stand Corporate",4,38500,12],
-["AFC-103003","Ben Okoye","Gold","Engaged","North Bank","North Bank Loyal",18,10100,9],
-["AFC-103004","Isla MacGregor","Silver","Engaged","East Stand","East Stand Family",35,4300,6],
-["AFC-103005","Ravi Kapoor","Gold","Loyalist","Clock End","Clock End Ultras",10,14600,11],
-["AFC-103006","Emma Johansson","Silver","Lapsing","North Bank","North Bank Loyal",55,3800,5],
-["AFC-103007","Carlos Mendes","Red","Engaged","East Stand","East Stand Family",20,2900,8],
-["AFC-103008","Sophie Laurent","Platinum","Loyalist","Club Level","Club Level Members",6,35200,12],
-["AFC-103009","Ahmed Hassan","Bronze","New","Clock End","Clock End Ultras",42,650,3],
-["AFC-103010","Megan O'Connor","Gold","Loyalist","North Bank","North Bank Loyal",12,11800,10],
-["AFC-103011","Yuki Suzuki","Silver","Engaged","East Stand","East Stand Family",38,3100,4],
-["AFC-103012","Patrick Kelly","Red","Lapsing","Clock End","Clock End Ultras",65,4100,6],
-["AFC-103013","Lucia Rossi","Platinum","Loyalist","West Stand","West Stand Corporate",3,41000,12],
-["AFC-103014","Tom Blackwell","Gold","Loyalist","North Bank","North Bank Loyal",14,13200,10],
-["AFC-103015","Amara Diallo","Bronze","New","East Stand","East Stand Family",48,480,2],
-["AFC-104001","Hiroshi Yamamoto","Gold","Loyalist","North Bank","North Bank Loyal",8,13500,11],
-["AFC-104002","Chloe Dubois","Red","Engaged","North Bank","North Bank Loyal",14,6800,9],
-["AFC-104003","Oscar Lindqvist","Silver","Lapsing","North Bank","North Bank Loyal",52,4200,6],
-["AFC-104004","Priya Nair","Platinum","Loyalist","North Bank","North Bank Loyal",5,38200,12],
-["AFC-104005","Kwame Asante","Bronze","New","North Bank","North Bank Loyal",33,520,3],
-["AFC-104006","Elena Volkov","Red","Engaged","North Bank","North Bank Loyal",19,7100,8],
-["AFC-104007","Matteo Bianchi","Gold","Loyalist","East Stand","East Stand Family",11,11400,10],
-["AFC-104008","Yui Watanabe","Silver","Engaged","East Stand","East Stand Family",26,4900,7],
-["AFC-104009","Ibrahim Diouf","Bronze","New","East Stand","East Stand Family",40,380,2],
-["AFC-104010","Sienna O'Reilly","Red","At-Risk","East Stand","East Stand Family",78,5200,4],
-["AFC-104011","Nikolai Petrov","Gold","Lapsing","East Stand","East Stand Family",58,9800,5],
-["AFC-104012","Fatou Camara","Red","Loyalist","Clock End","Clock End Ultras",7,8200,11],
-["AFC-104013","Javier Morales","Gold","Engaged","Clock End","Clock End Ultras",16,10900,9],
-["AFC-104014","Anika Larsen","Silver","At-Risk","Clock End","Clock End Ultras",85,3600,3],
-["AFC-104015","Tariq Osman","Platinum","Loyalist","Clock End","Clock End Ultras",3,42100,12],
-["AFC-104016","Bethany Cross","Bronze","New","Clock End","Clock End Ultras",29,290,2],
-["AFC-104017","Luca Ferreira","Red","Lapsing","Clock End","Clock End Ultras",61,5800,6],
-["AFC-104018","Charlotte Whitfield","Platinum","Loyalist","West Stand","West Stand Corporate",6,46500,10],
-["AFC-104019","Rajan Krishnamurthy","Gold","Engaged","West Stand","West Stand Corporate",22,12200,8],
-["AFC-104020","Brigitte Meier","Silver","Lapsing","West Stand","West Stand Corporate",47,5100,5],
-["AFC-104021","Douglas Fairbanks","Gold","Loyalist","West Stand","West Stand Corporate",9,14800,11],
-["AFC-104022","Anastasia Kuznetsova","Platinum","Loyalist","Club Level","Club Level Members",4,51200,11],
-["AFC-104023","Tomás Herrera","Gold","Engaged","Club Level","Club Level Members",18,13600,8],
-["AFC-104024","Ingrid Svenson","Silver","Lapsing","Club Level","Club Level Members",55,7200,5],
-["AFC-104025","Min-Jun Park","Digital","Engaged","Digital","Global Gunners",15,1100,1],
-["AFC-104026","Adaeze Eze","Digital","New","Digital","Global Gunners",21,420,0],
-["AFC-104027","Rafael Costa","Silver","Engaged","Digital","Global Gunners",28,3800,3],
-["AFC-104028","Sakura Ito","Digital","New","Digital","Global Gunners",18,280,0],
-["AFC-104029","Oluwaseun Adeyemi","Gold","Engaged","Digital","Global Gunners",25,8400,4],
-["AFC-104030","Freya Hansen","Bronze","At-Risk","Digital","Global Gunners",95,150,0],
+/* ═══════════════════════════════════════════════════════════════════════════ */
+/*  PRE-COMPUTED SUPPORTER DOTS — 103 supporters with literal x,y positions   */
+/*  Positions are pre-calculated so there is ZERO runtime computation.        */
+/* ═══════════════════════════════════════════════════════════════════════════ */
+const PRECOMPUTED_DOTS: SupporterDot[] = [
+{id:"AFC-100482",name:"Alex Morgan",tier:"Gold",segment:"Lapsing",x:469.1,y:144.3,color:"#DAA520",riskScore:68,spend:12480,attendance:8,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-100156",name:"Sarah Patel",tier:"Gold",segment:"Lapsing",x:474.7,y:147.2,color:"#DAA520",riskScore:72,spend:8640,attendance:5,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-100891",name:"James Wilson",tier:"Digital",segment:"Engaged",x:716.6,y:163.9,color:"#3B82F6",riskScore:45,spend:1240,attendance:2,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-100234",name:"Emily Roberts",tier:"Silver",segment:"Engaged",x:753.5,y:242.1,color:"#C0C0C0",riskScore:38,spend:4820,attendance:3,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-100003",name:"David Thompson",tier:"Platinum",segment:"Loyalist",x:302.7,y:445.2,color:"#C5A55A",riskScore:5,spend:42600,attendance:12,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-100047",name:"Priya Sharma",tier:"Gold",segment:"Loyalist",x:199.9,y:234.4,color:"#DAA520",riskScore:12,spend:11200,attendance:10,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-100112",name:"Michael O'Brien",tier:"Silver",segment:"At-Risk",x:612.6,y:340.1,color:"#C0C0C0",riskScore:82,spend:5400,attendance:4,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-100198",name:"Chen Wei",tier:"Silver",segment:"Engaged",x:548.6,y:550.5,color:"#C0C0C0",riskScore:30,spend:3100,attendance:1,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-100305",name:"Rachel Green",tier:"Bronze",segment:"At-Risk",x:422.6,y:137.4,color:"#CD7F32",riskScore:91,spend:860,attendance:1,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-100410",name:"Marcus Johnson",tier:"Gold",segment:"Loyalist",x:760.3,y:328.6,color:"#DAA520",riskScore:8,spend:9800,attendance:11,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-100521",name:"Fatima Al-Hassan",tier:"Platinum",segment:"Loyalist",x:498.8,y:95.4,color:"#C5A55A",riskScore:3,spend:36200,attendance:12,fanGroup:"Club Level Members",stand:"Club Level"},
+{id:"AFC-100634",name:"Tom Clarke",tier:"Bronze",segment:"New",x:178.9,y:285.3,color:"#CD7F32",riskScore:35,spend:480,attendance:3,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-100718",name:"Sophie Turner",tier:"Gold",segment:"Loyalist",x:394.4,y:134.7,color:"#DAA520",riskScore:18,spend:10100,attendance:9,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-100799",name:"Daniel Kim",tier:"Digital",segment:"New",x:753.3,y:235.5,color:"#3B82F6",riskScore:22,spend:320,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-100850",name:"Laura Mitchell",tier:"Silver",segment:"Lapsing",x:177.4,y:289.3,color:"#C0C0C0",riskScore:65,spend:6200,attendance:6,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-100923",name:"Robert Evans",tier:"Platinum",segment:"Loyalist",x:332,y:458.4,color:"#C5A55A",riskScore:10,spend:38900,attendance:11,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-101002",name:"Aisha Okafor",tier:"Digital",segment:"New",x:406.6,y:18.3,color:"#3B82F6",riskScore:20,spend:540,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-101078",name:"Peter Wright",tier:"Gold",segment:"At-Risk",x:625.3,y:347.9,color:"#DAA520",riskScore:94,spend:13400,attendance:3,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-101145",name:"Hannah Lewis",tier:"Silver",segment:"Engaged",x:166.8,y:280.4,color:"#C0C0C0",riskScore:15,spend:5800,attendance:7,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-101210",name:"Oliver Brown",tier:"Bronze",segment:"New",x:582,y:292.7,color:"#CD7F32",riskScore:28,spend:220,attendance:2,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-102001",name:"Jack Wilkinson",tier:"Gold",segment:"Loyalist",x:209.7,y:335.5,color:"#DAA520",riskScore:7,spend:14200,attendance:11,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-102002",name:"Amara Diallo",tier:"Gold",segment:"Loyalist",x:209.6,y:335.4,color:"#DAA520",riskScore:10,spend:11800,attendance:10,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-102003",name:"Billy Henderson",tier:"Red",segment:"Loyalist",x:64,y:365.5,color:"#EF0107",riskScore:5,spend:6400,attendance:12,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-102004",name:"Zara Hussain",tier:"Silver",segment:"Engaged",x:209.5,y:335,color:"#C0C0C0",riskScore:18,spend:5100,attendance:8,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-102005",name:"Connor McCarthy",tier:"Red",segment:"Loyalist",x:209.4,y:334.9,color:"#EF0107",riskScore:12,spend:7200,attendance:10,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-102010",name:"Danny Reeves",tier:"Red",segment:"Loyalist",x:592,y:269.5,color:"#EF0107",riskScore:4,spend:8900,attendance:12,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-102011",name:"Yusuf Ahmed",tier:"Gold",segment:"Loyalist",x:592.1,y:269.7,color:"#DAA520",riskScore:9,spend:10400,attendance:11,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-102012",name:"Gemma Taylor",tier:"Silver",segment:"Lapsing",x:739,y:243.9,color:"#C0C0C0",riskScore:55,spend:3800,attendance:7,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-102013",name:"Liam O'Sullivan",tier:"Red",segment:"At-Risk",x:592.2,y:270,color:"#EF0107",riskScore:78,spend:5600,attendance:4,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-102020",name:"Rebecca Adams",tier:"Gold",segment:"Engaged",x:370.1,y:159.7,color:"#DAA520",riskScore:20,spend:9200,attendance:7,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-102021",name:"Mohammed Khan",tier:"Silver",segment:"Engaged",x:347.5,y:38.7,color:"#C0C0C0",riskScore:25,spend:4600,attendance:6,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-102022",name:"Karen Phillips",tier:"Gold",segment:"Loyalist",x:370.5,y:159.6,color:"#DAA520",riskScore:11,spend:15600,attendance:9,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-102023",name:"Tariq Hassan",tier:"Bronze",segment:"New",x:370.7,y:159.6,color:"#CD7F32",riskScore:22,spend:680,attendance:4,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-102024",name:"Isla Campbell",tier:"Silver",segment:"At-Risk",x:370.9,y:159.6,color:"#C0C0C0",riskScore:85,spend:3200,attendance:3,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-102030",name:"Victoria Hartley",tier:"Platinum",segment:"Loyalist",x:301.2,y:553.4,color:"#C5A55A",riskScore:6,spend:48200,attendance:10,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-102031",name:"Richard Pemberton",tier:"Platinum",segment:"Loyalist",x:343.9,y:436.1,color:"#C5A55A",riskScore:8,spend:52800,attendance:8,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-102032",name:"Natalie Cheng",tier:"Gold",segment:"Lapsing",x:343.8,y:436.1,color:"#DAA520",riskScore:42,spend:8400,attendance:5,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-102033",name:"Sebastian Moore",tier:"Platinum",segment:"Loyalist",x:343.7,y:436,color:"#C5A55A",riskScore:4,spend:44600,attendance:11,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-102040",name:"Elizabeth Whitmore",tier:"Platinum",segment:"Loyalist",x:298.5,y:106.6,color:"#C5A55A",riskScore:9,spend:39800,attendance:9,fanGroup:"Club Level Members",stand:"Club Level"},
+{id:"AFC-102041",name:"Andrew Blackwood",tier:"Gold",segment:"Lapsing",x:299.6,y:106.2,color:"#DAA520",riskScore:48,spend:12600,attendance:7,fanGroup:"Club Level Members",stand:"Club Level"},
+{id:"AFC-102042",name:"Mei Lin Wong",tier:"Platinum",segment:"Loyalist",x:300.8,y:105.9,color:"#C5A55A",riskScore:14,spend:56200,attendance:6,fanGroup:"Club Level Members",stand:"Club Level"},
+{id:"AFC-102050",name:"Kenji Tanaka",tier:"Digital",segment:"Engaged",x:292.7,y:48.6,color:"#3B82F6",riskScore:15,spend:820,attendance:1,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102051",name:"Maria Santos",tier:"Digital",segment:"New",x:294.7,y:48.2,color:"#3B82F6",riskScore:18,spend:440,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102052",name:"Chris Okonkwo",tier:"Digital",segment:"Engaged",x:296.6,y:47.7,color:"#3B82F6",riskScore:12,spend:960,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102053",name:"Raj Patel",tier:"Silver",segment:"Engaged",x:298.6,y:47.2,color:"#C0C0C0",riskScore:20,spend:2800,attendance:2,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102054",name:"Park Ji-Yeon",tier:"Digital",segment:"New",x:300.6,y:46.8,color:"#3B82F6",riskScore:16,spend:380,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102055",name:"Ahmed Al-Rashid",tier:"Gold",segment:"Engaged",x:302.5,y:46.3,color:"#DAA520",riskScore:25,spend:7800,attendance:3,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102060",name:"Tanya Brooks",tier:"Silver",segment:"At-Risk",x:395.5,y:157.6,color:"#C0C0C0",riskScore:88,spend:2400,attendance:2,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-102061",name:"Patrick Gallagher",tier:"Gold",segment:"At-Risk",x:203,y:303.7,color:"#DAA520",riskScore:96,spend:16800,attendance:1,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-102062",name:"Nadia Kowalski",tier:"Bronze",segment:"New",x:358.9,y:37.3,color:"#CD7F32",riskScore:30,spend:180,attendance:1,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102063",name:"Wayne Fletcher",tier:"Red",segment:"Loyalist",x:597.1,y:296.7,color:"#EF0107",riskScore:14,spend:7400,attendance:9,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-102064",name:"Sophia Nguyen",tier:"Digital",segment:"New",x:363,y:36.9,color:"#3B82F6",riskScore:19,spend:520,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102065",name:"George Papadopoulos",tier:"Silver",segment:"Lapsing",x:365,y:36.8,color:"#C0C0C0",riskScore:52,spend:5800,attendance:5,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102066",name:"Fiona MacGregor",tier:"Gold",segment:"Loyalist",x:334.1,y:434.3,color:"#DAA520",riskScore:11,spend:13200,attendance:10,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-102067",name:"Luis Fernandez",tier:"Silver",segment:"Engaged",x:369.1,y:36.5,color:"#C0C0C0",riskScore:28,spend:3400,attendance:4,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102068",name:"Shaun Bennett",tier:"Red",segment:"Lapsing",x:597.1,y:297.6,color:"#EF0107",riskScore:58,spend:6100,attendance:6,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-102069",name:"Nina Petrova",tier:"Digital",segment:"New",x:373.2,y:36.2,color:"#3B82F6",riskScore:24,spend:260,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-102070",name:"Tony Moretti",tier:"Bronze",segment:"New",x:418.5,y:35.8,color:"#CD7F32",riskScore:32,spend:120,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-103001",name:"Jake Sullivan",tier:"Red",segment:"Loyalist",x:585.1,y:224.2,color:"#EF0107",riskScore:25,spend:3200,attendance:7,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-103002",name:"Nadia Petrova",tier:"Platinum",segment:"Loyalist",x:353.1,y:569.1,color:"#C5A55A",riskScore:4,spend:38500,attendance:12,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-103003",name:"Ben Okoye",tier:"Gold",segment:"Engaged",x:214.6,y:375.5,color:"#DAA520",riskScore:18,spend:10100,attendance:9,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-103004",name:"Isla MacGregor",tier:"Silver",segment:"Engaged",x:311.2,y:158.5,color:"#C0C0C0",riskScore:35,spend:4300,attendance:6,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-103005",name:"Ravi Kapoor",tier:"Gold",segment:"Loyalist",x:585.6,y:224.8,color:"#DAA520",riskScore:10,spend:14600,attendance:11,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-103006",name:"Emma Johansson",tier:"Silver",segment:"Lapsing",x:214.2,y:375,color:"#C0C0C0",riskScore:55,spend:3800,attendance:5,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-103007",name:"Carlos Mendes",tier:"Red",segment:"Engaged",x:251.6,y:53.2,color:"#EF0107",riskScore:20,spend:2900,attendance:8,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-103008",name:"Sophie Laurent",tier:"Platinum",segment:"Loyalist",x:130.9,y:360.3,color:"#C5A55A",riskScore:6,spend:35200,attendance:12,fanGroup:"Club Level Members",stand:"Club Level"},
+{id:"AFC-103009",name:"Ahmed Hassan",tier:"Bronze",segment:"New",x:586.1,y:225.5,color:"#CD7F32",riskScore:42,spend:650,attendance:3,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-103010",name:"Megan O'Connor",tier:"Gold",segment:"Loyalist",x:211.2,y:370.8,color:"#DAA520",riskScore:12,spend:11800,attendance:10,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-103011",name:"Yuki Suzuki",tier:"Silver",segment:"Engaged",x:260.1,y:50.3,color:"#C0C0C0",riskScore:38,spend:3100,attendance:4,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-103012",name:"Patrick Kelly",tier:"Red",segment:"Lapsing",x:589,y:229.5,color:"#EF0107",riskScore:65,spend:4100,attendance:6,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-103013",name:"Lucia Rossi",tier:"Platinum",segment:"Loyalist",x:368.6,y:454.1,color:"#C5A55A",riskScore:3,spend:41000,attendance:12,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-103014",name:"Tom Blackwell",tier:"Gold",segment:"Loyalist",x:210.7,y:370.1,color:"#DAA520",riskScore:14,spend:13200,attendance:10,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-103015",name:"Amara Diallo",tier:"Bronze",segment:"New",x:317.7,y:156.4,color:"#CD7F32",riskScore:48,spend:480,attendance:2,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-104001",name:"Hiroshi Yamamoto",tier:"Gold",segment:"Loyalist",x:71.2,y:176.7,color:"#DAA520",riskScore:8,spend:13500,attendance:11,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-104002",name:"Chloe Dubois",tier:"Red",segment:"Engaged",x:195.8,y:224.6,color:"#EF0107",riskScore:14,spend:6800,attendance:9,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-104003",name:"Oscar Lindqvist",tier:"Silver",segment:"Lapsing",x:195.9,y:224.4,color:"#C0C0C0",riskScore:52,spend:4200,attendance:6,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-104004",name:"Priya Nair",tier:"Platinum",segment:"Loyalist",x:196.1,y:224.2,color:"#C5A55A",riskScore:5,spend:38200,attendance:12,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-104005",name:"Kwame Asante",tier:"Bronze",segment:"New",x:196.2,y:224,color:"#CD7F32",riskScore:33,spend:520,attendance:3,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-104006",name:"Elena Volkov",tier:"Red",segment:"Engaged",x:72.2,y:175.2,color:"#EF0107",riskScore:19,spend:7100,attendance:8,fanGroup:"North Bank Loyal",stand:"North Bank"},
+{id:"AFC-104007",name:"Matteo Bianchi",tier:"Gold",segment:"Loyalist",x:488.5,y:143.2,color:"#DAA520",riskScore:11,spend:11400,attendance:10,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-104008",name:"Yui Watanabe",tier:"Silver",segment:"Engaged",x:488.7,y:143.3,color:"#C0C0C0",riskScore:26,spend:4900,attendance:7,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-104009",name:"Ibrahim Diouf",tier:"Bronze",segment:"New",x:488.9,y:143.3,color:"#CD7F32",riskScore:40,spend:380,attendance:2,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-104010",name:"Sienna O'Reilly",tier:"Red",segment:"At-Risk",x:550.9,y:45.9,color:"#EF0107",riskScore:78,spend:5200,attendance:4,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-104011",name:"Nikolai Petrov",tier:"Gold",segment:"Lapsing",x:494,y:145,color:"#DAA520",riskScore:58,spend:9800,attendance:5,fanGroup:"East Stand Family",stand:"East Stand"},
+{id:"AFC-104012",name:"Fatou Camara",tier:"Red",segment:"Loyalist",x:600.2,y:381.2,color:"#EF0107",riskScore:7,spend:8200,attendance:11,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-104013",name:"Javier Morales",tier:"Gold",segment:"Engaged",x:600.1,y:381.3,color:"#DAA520",riskScore:16,spend:10900,attendance:9,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-104014",name:"Anika Larsen",tier:"Silver",segment:"At-Risk",x:599.9,y:381.5,color:"#C0C0C0",riskScore:85,spend:3600,attendance:3,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-104015",name:"Tariq Osman",tier:"Platinum",segment:"Loyalist",x:721.6,y:433.9,color:"#C5A55A",riskScore:3,spend:42100,attendance:12,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-104016",name:"Bethany Cross",tier:"Bronze",segment:"New",x:599.7,y:381.9,color:"#CD7F32",riskScore:29,spend:290,attendance:2,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-104017",name:"Luca Ferreira",tier:"Red",segment:"Lapsing",x:599.5,y:382.1,color:"#EF0107",riskScore:61,spend:5800,attendance:6,fanGroup:"Clock End Ultras",stand:"Clock End"},
+{id:"AFC-104018",name:"Charlotte Whitfield",tier:"Platinum",segment:"Loyalist",x:278,y:443.7,color:"#C5A55A",riskScore:6,spend:46500,attendance:10,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-104019",name:"Rajan Krishnamurthy",tier:"Gold",segment:"Engaged",x:277.9,y:443.6,color:"#DAA520",riskScore:22,spend:12200,attendance:8,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-104020",name:"Brigitte Meier",tier:"Silver",segment:"Lapsing",x:275.7,y:442.6,color:"#C0C0C0",riskScore:47,spend:5100,attendance:5,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-104021",name:"Douglas Fairbanks",tier:"Gold",segment:"Loyalist",x:275.6,y:442.5,color:"#DAA520",riskScore:9,spend:14800,attendance:11,fanGroup:"West Stand Corporate",stand:"West Stand"},
+{id:"AFC-104022",name:"Anastasia Kuznetsova",tier:"Platinum",segment:"Loyalist",x:663.5,y:389.3,color:"#C5A55A",riskScore:4,spend:51200,attendance:11,fanGroup:"Club Level Members",stand:"Club Level"},
+{id:"AFC-104023",name:"Tomás Herrera",tier:"Gold",segment:"Engaged",x:663,y:390.2,color:"#DAA520",riskScore:18,spend:13600,attendance:8,fanGroup:"Club Level Members",stand:"Club Level"},
+{id:"AFC-104024",name:"Ingrid Svenson",tier:"Silver",segment:"Lapsing",x:662.5,y:391.1,color:"#C0C0C0",riskScore:55,spend:7200,attendance:5,fanGroup:"Club Level Members",stand:"Club Level"},
+{id:"AFC-104025",name:"Min-Jun Park",tier:"Digital",segment:"Engaged",x:583.7,y:541.3,color:"#3B82F6",riskScore:15,spend:1100,attendance:1,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-104026",name:"Adaeze Eze",tier:"Digital",segment:"New",x:581.8,y:542.1,color:"#3B82F6",riskScore:21,spend:420,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-104027",name:"Rafael Costa",tier:"Silver",segment:"Engaged",x:579.9,y:542.9,color:"#C0C0C0",riskScore:28,spend:3800,attendance:3,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-104028",name:"Sakura Ito",tier:"Digital",segment:"New",x:578,y:543.7,color:"#3B82F6",riskScore:18,spend:280,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-104029",name:"Oluwaseun Adeyemi",tier:"Gold",segment:"Engaged",x:576.1,y:544.5,color:"#DAA520",riskScore:25,spend:8400,attendance:4,fanGroup:"Global Gunners",stand:"Digital"},
+{id:"AFC-104030",name:"Freya Hansen",tier:"Bronze",segment:"At-Risk",x:532.7,y:559.9,color:"#CD7F32",riskScore:95,spend:150,attendance:0,fanGroup:"Global Gunners",stand:"Digital"},
 ];
-
-const STATIC_SUPPORTERS: SupporterData[] = SD.map(([id,name,tier,seg,stand,fg,risk,spend,att]) => ({
-  golden_supporter_id: id, name, email: "", membership_tier: tier, member_since: 2015,
-  lifetime_spend: spend, renewal_due_days: 60, attendance_last_12: att,
-  attendance_trend: "stable", retail_spend_season: Math.round(spend * 0.04),
-  digital_engagement: "Medium", risk_score: risk, segment: seg,
-  fan_group: fg, stand, unresolved_cases: risk > 80 ? 1 : 0,
-  email_consent: true, sms_consent: true,
-} as SupporterData));
 
 const FAN_GROUPS_STADIUM = [
   { name: "North Bank Loyal", icon: "🏟️", color: "#EF0107" },
@@ -431,52 +418,6 @@ function tierBaseColor(tier: "lower" | "club" | "upper") {
   if (tier === "lower") return "#063672";
   if (tier === "club") return "#B84060";
   return "#C02020";
-}
-
-function computeSupporterDots(supporters: SupporterData[]): SupporterDot[] {
-  const standAngles: Record<string, { from: number; to: number }> = {
-    "North Bank": { from: 55, to: 125 },
-    "East Stand": { from: 150, to: 210 },
-    "Clock End": { from: 235, to: 305 },
-    "West Stand": { from: 5, to: 35 },
-  };
-  return supporters
-    .filter(s => s.stand)
-    .map(s => {
-      const h = simpleHash(s.golden_supporter_id);
-      const isClub = s.fan_group === "Club Level Members";
-      const isDigital = s.stand === "Digital";
-
-      let angle: number;
-      let tier: "lower" | "club" | "upper";
-
-      if (isDigital) {
-        angle = 10 + (h % 1000) / 1000 * 340;
-        tier = "upper";
-      } else if (isClub) {
-        angle = 50 + (h % 1000) / 1000 * 260;
-        tier = "club";
-      } else {
-        const range = standAngles[s.stand!];
-        if (!range) return null;
-        angle = range.from + (h % 1000) / 1000 * (range.to - range.from);
-        tier = (h % 5 === 0) ? "upper" : "lower";
-      }
-
-      const { iRx, iRy, oRx, oRy } = tierRadii(tier);
-      const rFrac = 0.15 + ((h >> 10) % 100) / 155;
-      const rx = iRx + (oRx - iRx) * rFrac;
-      const ry = iRy + (oRy - iRy) * rFrac;
-      const pos = eP(rx, ry, angle % 360);
-      return {
-        id: s.golden_supporter_id, name: s.name, tier: s.membership_tier,
-        segment: s.segment, x: pos.x, y: pos.y,
-        color: TIER_DOT_COLORS[s.membership_tier] || "#666",
-        riskScore: s.risk_score, spend: s.lifetime_spend,
-        attendance: s.attendance_last_12, fanGroup: s.fan_group, stand: s.stand,
-      };
-    })
-    .filter(Boolean) as SupporterDot[];
 }
 
 function EmiratesStadium({ onBlockClick, supporterDots, onSupporterClick, hoveredDot, setHoveredDot, fanGroupFilter }: {
@@ -805,8 +746,17 @@ export default function ExecutiveCommandCentre() {
   const [recentResults, setRecentResults] = useState<FixtureAPI[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
-  const [allSupporters, setAllSupporters] = useState<SupporterData[]>(STATIC_SUPPORTERS);
-  const [supporterDots] = useState<SupporterDot[]>(() => computeSupporterDots(STATIC_SUPPORTERS));
+  const supporterDots = PRECOMPUTED_DOTS;
+  const [allSupporters, setAllSupporters] = useState<SupporterData[]>(() =>
+    PRECOMPUTED_DOTS.map(d => ({
+      golden_supporter_id: d.id, name: d.name, email: "", membership_tier: d.tier,
+      member_since: 2015, lifetime_spend: d.spend, renewal_due_days: 60,
+      attendance_last_12: d.attendance, attendance_trend: "stable",
+      retail_spend_season: Math.round(d.spend * 0.04), digital_engagement: "Medium",
+      risk_score: d.riskScore, segment: d.segment, fan_group: d.fanGroup, stand: d.stand,
+      unresolved_cases: d.riskScore > 80 ? 1 : 0, email_consent: true, sms_consent: true,
+    } as SupporterData))
+  );
   const [hoveredDot, setHoveredDot] = useState<SupporterDot | null>(null);
   const [selectedDot, setSelectedDot] = useState<SupporterDot | null>(null);
   const [selectedProfile, setSelectedProfile] = useState<SupporterProfile | null>(null);
