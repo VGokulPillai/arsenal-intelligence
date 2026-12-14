@@ -8,6 +8,12 @@ import logging
 
 from server.routes import executive, audience, revenue, players, transfers, media, copilot, simulation, weather, football, ml, vision, fan_ops
 
+try:
+    from server.routes import supporter
+except Exception as e:
+    logging.getLogger(__name__).warning("supporter route skipped: %s", e)
+    supporter = None
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -46,6 +52,8 @@ app.include_router(vision.router, prefix="/api")
 app.include_router(fan_ops.router, prefix="/api")
 if squad_value:
     app.include_router(squad_value.router, prefix="/api")
+if supporter:
+    app.include_router(supporter.router, prefix="/api")
 
 
 @app.get("/api/health")

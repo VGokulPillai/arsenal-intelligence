@@ -20,28 +20,74 @@ import {
   MonitorSmartphone,
   Crosshair,
   Megaphone,
+  MessageSquare,
+  UserCircle,
+  Headphones,
+  Target,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
+import { useState } from "react";
 import GeniePanel from "./GeniePanel";
 import { useGenie } from "../contexts/GenieContext";
 
-const navItems = [
-  { path: "/", label: "Executive Dashboard", icon: LayoutDashboard },
+/* ── CTO Demo Flow (primary navigation) ── */
+const ctoDemoItems = [
+  { path: "/", label: "Executive Command Centre", icon: LayoutDashboard },
+  { path: "/ask-arsenal", label: "Ask Arsenal (Genie)", icon: MessageSquare },
+  { path: "/supporter/AFC-100482", label: "Golden Supporter 360", icon: UserCircle },
+  { path: "/supporter-services", label: "Supporter Services", icon: Headphones },
+  { path: "/supporter-engagement", label: "Engagement Opportunities", icon: Target },
+];
+
+/* ── Sporting Intelligence (secondary, collapsible) ── */
+const sportingItems = [
   { path: "/football", label: "Live Football Data", icon: Globe },
   { path: "/match-center", label: "Match Center", icon: Crosshair },
-  { path: "/audience", label: "Audience & Demand", icon: Users },
-  { path: "/revenue", label: "Revenue Optimization", icon: TrendingUp },
-  { path: "/commercial", label: "Commercial & Campaigns", icon: Megaphone },
   { path: "/players", label: "Player Performance", icon: Activity },
   { path: "/health", label: "Health & Readiness", icon: Heart },
   { path: "/transfers", label: "Transfer Intelligence", icon: ArrowRightLeft },
-  { path: "/media", label: "Media & Sentiment", icon: Newspaper },
   { path: "/simulation", label: "Live Match Planning", icon: Sliders },
-  { path: "/vision-scouting", label: "Vision Scouting", icon: Eye },
+  { path: "/media", label: "Media & Sentiment", icon: Newspaper },
+];
+
+/* ── Commercial & Operations (secondary, collapsible) ── */
+const commercialItems = [
+  { path: "/audience", label: "Audience & Demand", icon: Users },
+  { path: "/revenue", label: "Revenue Optimization", icon: TrendingUp },
+  { path: "/commercial", label: "Commercial & Campaigns", icon: Megaphone },
   { path: "/fan-ops", label: "Fan Group Ops", icon: UsersRound },
   { path: "/fan-ops/updates", label: "Ops Updates", icon: ClipboardList },
+];
+
+/* ── Technical (secondary, collapsible) ── */
+const technicalItems = [
   { path: "/architecture", label: "Architecture", icon: Network },
   { path: "/dotnet-integration", label: ".NET / C# Integration", icon: MonitorSmartphone },
+  { path: "/vision-scouting", label: "Vision Scouting", icon: Eye },
 ];
+
+function NavSection({ title, items, location, defaultOpen = false }: { title: string; items: typeof ctoDemoItems; location: ReturnType<typeof useLocation>; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen || items.some(i => location.pathname === i.path || (i.path !== "/" && location.pathname.startsWith(i.path))));
+  return (
+    <div className="mb-1">
+      <button onClick={() => setOpen(!open)} className="flex items-center justify-between w-full px-4 py-1.5 text-[10px] uppercase tracking-[0.15em] text-white/40 hover:text-white/60 transition-colors">
+        <span>{title}</span>
+        {open ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+      </button>
+      {open && items.map(({ path, label, icon: Icon }) => {
+        const isActive = location.pathname === path ||
+          (path !== "/" && location.pathname.startsWith(path + "/"));
+        return (
+          <Link key={path} to={path} className={`flex items-center gap-3 px-4 py-2 rounded-lg transition-all duration-200 ${isActive ? "text-white font-semibold bg-arsenal-red/20 backdrop-blur-sm border border-arsenal-red/30 shadow-glass-sm" : "text-white/80 border border-transparent hover:bg-white/10 hover:text-white"}`}>
+            <Icon className="w-4 h-4 shrink-0" />
+            <span className="text-[13px]">{label}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -106,25 +152,24 @@ export default function Layout({ children }: { children: ReactNode }) {
             </div>
           </Link>
         </div>
-        <nav className="flex-1 p-4 space-y-0.5 overflow-y-auto">
-          {navItems.map(({ path, label, icon: Icon }) => {
-            const isActive = location.pathname === path ||
-              (path !== "/" && path === "/fan-ops" && location.pathname.startsWith("/fan-ops/") && !location.pathname.startsWith("/fan-ops/updates"));
-            return (
-              <Link
-                key={path}
-                to={path}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all duration-200 ${
-                  isActive
-                    ? "text-white font-semibold bg-arsenal-red/20 backdrop-blur-sm border border-arsenal-red/30 shadow-glass-sm"
-                    : "text-white/80 border border-transparent hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <Icon className="w-5 h-5 shrink-0" />
-                <span className="text-sm">{label}</span>
-              </Link>
-            );
-          })}
+        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+          {/* CTO Demo Flow — always expanded, gold accent */}
+          <div className="mb-2">
+            <div className="px-4 py-1.5 text-[10px] uppercase tracking-[0.15em] text-arsenal-gold/70 font-semibold">CTO Demo Flow</div>
+            {ctoDemoItems.map(({ path, label, icon: Icon }) => {
+              const isActive = location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
+              return (
+                <Link key={path} to={path} className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all duration-200 ${isActive ? "text-white font-semibold bg-arsenal-red/20 backdrop-blur-sm border border-arsenal-red/30 shadow-glass-sm" : "text-white/80 border border-transparent hover:bg-white/10 hover:text-white"}`}>
+                  <Icon className="w-5 h-5 shrink-0" />
+                  <span className="text-sm">{label}</span>
+                </Link>
+              );
+            })}
+          </div>
+          <div className="border-t border-white/10 my-2" />
+          <NavSection title="Sporting Intelligence" items={sportingItems} location={location} />
+          <NavSection title="Commercial & Operations" items={commercialItems} location={location} />
+          <NavSection title="Technical" items={technicalItems} location={location} />
         </nav>
       </aside>
 
