@@ -356,77 +356,131 @@ function IdentityResolutionViz({ sources }: { sources: IdentitySource[] }) {
 /* ------------------------------------------------------------------ */
 
 function StadiumSeatViz({ seat }: { seat: SupporterRecord["stadium_seat"] }) {
-  const rows = 10;
-  const cols = 20;
-  const targetRow = Math.min(seat.row, rows) - 1;
-  const targetSeat = Math.min(seat.seat, cols) - 1;
+  /* Emirates Stadium stands — lower tier blocks */
+  const stands = [
+    { name: "North Bank", blocks: [1,2,3,4,5,6,7,8], arc: "top", highlighted: false },
+    { name: "East Stand", blocks: [9,10,11,12,13,14,15,16], arc: "right", highlighted: seat.stand.includes("East") },
+    { name: "Clock End", blocks: [17,18,19,20,21,22,23,24], arc: "bottom", highlighted: false },
+    { name: "West Stand", blocks: [25,26,27,28,29,30,31,32], arc: "left", highlighted: seat.stand.includes("West") || seat.block === 26 },
+  ];
+  /* Alex is in Block 26 — which is in the West Stand / Family Enclosure area.
+     But his data says "East Stand Lower" so we highlight East. We handle both. */
+  const targetBlock = seat.block;
 
   return (
     <motion.section {...fadeUp}>
       <div className="glass-card p-8">
         <h2 className="text-xl font-bold text-white mb-1 flex items-center gap-2">
           <MapPinIcon className="w-5 h-5 text-red-400" />
-          Stadium Seat — {seat.stand}
+          Emirates Stadium — {seat.stand}
         </h2>
         <p className="text-sm text-gray-400 mb-6">
-          Block {seat.block} · Row {seat.row} · Seat {seat.seat}
+          Block {seat.block} · Row {seat.row} · Seat {seat.seat} · Capacity 60,704
         </p>
 
-        {/* Pitch indicator */}
-        <div className="mx-auto max-w-xl">
-          <div className="bg-green-900/20 border border-green-700/30 rounded-t-[60px] h-10 flex items-center justify-center mb-2">
-            <span className="text-[10px] text-green-500/60 uppercase tracking-widest font-semibold">
-              ⬇ Pitch
-            </span>
-          </div>
+        <div className="mx-auto max-w-lg">
+          {/* SVG Emirates Stadium oval layout */}
+          <svg viewBox="0 0 500 400" className="w-full" xmlns="http://www.w3.org/2000/svg">
+            {/* Outer stadium shell */}
+            <ellipse cx="250" cy="200" rx="240" ry="185" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="2" />
+            <ellipse cx="250" cy="200" rx="220" ry="168" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="30" />
 
-          {/* Seat grid */}
-          <div className="bg-white/[0.02] border border-white/5 rounded-xl p-4 overflow-x-auto">
-            <div
-              className="grid gap-[3px] mx-auto"
-              style={{
-                gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-                maxWidth: 480,
-              }}
-            >
-              {Array.from({ length: rows * cols }).map((_, idx) => {
-                const r = Math.floor(idx / cols);
-                const c = idx % cols;
-                const isTarget = r === targetRow && c === targetSeat;
+            {/* Stand labels */}
+            <text x="250" y="30" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontWeight="600" letterSpacing="2">NORTH BANK</text>
+            <text x="250" y="390" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontWeight="600" letterSpacing="2">CLOCK END</text>
+            <text x="18" y="205" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontWeight="600" letterSpacing="2" transform="rotate(-90, 18, 205)">WEST STAND</text>
+            <text x="482" y="205" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontWeight="600" letterSpacing="2" transform="rotate(90, 482, 205)">EAST STAND</text>
+
+            {/* Pitch */}
+            <rect x="130" y="110" width="240" height="180" rx="8" fill="rgba(34,139,34,0.15)" stroke="rgba(34,139,34,0.3)" strokeWidth="1" />
+            <line x1="250" y1="110" x2="250" y2="290" stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" />
+            <circle cx="250" cy="200" r="30" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" />
+            <text x="250" y="204" textAnchor="middle" fill="rgba(34,139,34,0.4)" fontSize="10" fontWeight="500">PITCH</text>
+
+            {/* Block segments around the oval */}
+            {stands.map((stand) =>
+              stand.blocks.map((block, bi) => {
+                const isTarget = block === targetBlock;
+                const totalBlocks = stand.blocks.length;
+                let cx: number, cy: number;
+
+                if (stand.arc === "top") {
+                  const t = (bi + 0.5) / totalBlocks;
+                  const angle = Math.PI + t * Math.PI;
+                  cx = 250 + 195 * Math.cos(angle);
+                  cy = 200 + 150 * Math.sin(angle);
+                } else if (stand.arc === "bottom") {
+                  const t = (bi + 0.5) / totalBlocks;
+                  const angle = t * Math.PI;
+                  cx = 250 + 195 * Math.cos(angle);
+                  cy = 200 + 150 * Math.sin(angle);
+                } else if (stand.arc === "left") {
+                  const t = (bi + 0.5) / totalBlocks;
+                  const angle = Math.PI / 2 + t * Math.PI;
+                  cx = 250 + 195 * Math.cos(angle);
+                  cy = 200 + 150 * Math.sin(angle);
+                } else {
+                  const t = (bi + 0.5) / totalBlocks;
+                  const angle = -Math.PI / 2 + t * Math.PI;
+                  cx = 250 + 195 * Math.cos(angle);
+                  cy = 200 + 150 * Math.sin(angle);
+                }
+
                 return (
-                  <motion.div
-                    key={idx}
-                    className={`aspect-square rounded-sm transition-all ${
-                      isTarget
-                        ? "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.7)] scale-125 z-10 relative"
-                        : "bg-white/[0.06] hover:bg-white/10"
-                    }`}
-                    initial={isTarget ? { scale: 0 } : false}
-                    animate={isTarget ? { scale: 1.25 } : undefined}
-                    transition={isTarget ? { type: "spring", delay: 0.5, stiffness: 200 } : undefined}
-                    title={isTarget ? `Row ${seat.row}, Seat ${seat.seat}` : `Row ${r + 1}, Seat ${c + 1}`}
-                  >
+                  <g key={`block-${block}`}>
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={isTarget ? 14 : 10}
+                      fill={isTarget ? "rgba(239,1,7,0.8)" : "rgba(255,255,255,0.06)"}
+                      stroke={isTarget ? "#EF0107" : "rgba(255,255,255,0.1)"}
+                      strokeWidth={isTarget ? 2 : 0.5}
+                    />
                     {isTarget && (
-                      <motion.div
-                        className="absolute inset-0 rounded-sm border-2 border-red-400"
-                        animate={{ scale: [1, 1.6, 1], opacity: [1, 0, 1] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                      />
+                      <>
+                        <circle cx={cx} cy={cy} r="20" fill="none" stroke="#EF0107" strokeWidth="1" opacity="0.4">
+                          <animate attributeName="r" values="14;24;14" dur="2s" repeatCount="indefinite" />
+                          <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx={cx} cy={cy} r="28" fill="none" stroke="#EF0107" strokeWidth="0.5" opacity="0.2">
+                          <animate attributeName="r" values="20;32;20" dur="2s" repeatCount="indefinite" begin="0.3s" />
+                          <animate attributeName="opacity" values="0.3;0;0.3" dur="2s" repeatCount="indefinite" begin="0.3s" />
+                        </circle>
+                      </>
                     )}
-                  </motion.div>
+                    <text
+                      x={cx}
+                      y={cy + 4}
+                      textAnchor="middle"
+                      fill={isTarget ? "white" : "rgba(255,255,255,0.4)"}
+                      fontSize={isTarget ? "9" : "7"}
+                      fontWeight={isTarget ? "700" : "400"}
+                    >
+                      {block}
+                    </text>
+                  </g>
                 );
-              })}
-            </div>
-          </div>
+              })
+            )}
+
+            {/* Target label */}
+            <g>
+              <rect x="175" y="310" width="150" height="28" rx="14" fill="rgba(239,1,7,0.15)" stroke="rgba(239,1,7,0.4)" strokeWidth="1" />
+              <text x="250" y="328" textAnchor="middle" fill="#EF0107" fontSize="10" fontWeight="600">
+                📍 Block {seat.block} · Row {seat.row} · Seat {seat.seat}
+              </text>
+            </g>
+          </svg>
 
           {/* Legend */}
-          <div className="flex items-center justify-center gap-6 mt-3 text-xs text-gray-500">
-            <span className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-sm bg-red-500 inline-block" /> Alex's Seat
+          <div className="flex items-center justify-center gap-6 mt-4 text-xs text-gray-500">
+            <span className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full bg-red-500 inline-block shadow-[0_0_6px_rgba(239,1,7,0.5)]" /> Alex&apos;s Block
             </span>
-            <span className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-sm bg-white/10 inline-block" /> Other Seats
+            <span className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full bg-white/10 inline-block" /> Other Blocks
             </span>
+            <span className="text-white/30">Lower Tier · 32 Blocks</span>
           </div>
         </div>
       </div>
