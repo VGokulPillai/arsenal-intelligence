@@ -1,332 +1,424 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Megaphone, Target, TrendingUp, DollarSign, Users, Globe,
-  Clock, BarChart3, Briefcase, ShoppingBag, Plane
+  PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
+  CartesianGrid, Tooltip,
+} from "recharts";
+import {
+  Megaphone, Mail, MessageSquare, Smartphone, Monitor, Globe, Tv,
+  Target, Users, Zap, TrendingUp, Sparkles, ShieldCheck,
+  Calendar, Trophy, ShoppingBag, Plane, BarChart3,
+  CheckCircle2, Play, Send,
 } from "lucide-react";
-import { api } from "../lib/api";
 
+/* ═══════════════════════════════════════════════════════════════════════════ */
+/*  DESIGN TOKENS                                                             */
+/* ═══════════════════════════════════════════════════════════════════════════ */
+const GLASS = "bg-white/[0.04] backdrop-blur-2xl border border-white/[0.07] rounded-2xl shadow-glass";
+const GLASS_SM = "bg-white/[0.04] backdrop-blur-xl border border-white/[0.07] rounded-xl shadow-glass-sm";
+const GLASS_HOVER = "hover:bg-white/[0.08] hover:border-white/[0.12] hover:shadow-glass-lg transition-all duration-300";
+const GLOW_LINE = "absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-arsenal-red/30 to-transparent";
+const GOLD_LINE = "absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#9C824A]/40 to-transparent";
+
+const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } };
+const stagger = { visible: { transition: { staggerChildren: 0.06 } } };
+
+/* ═══════════════════════════════════════════════════════════════════════════ */
+/*  TYPES                                                                     */
+/* ═══════════════════════════════════════════════════════════════════════════ */
+type CampaignType = "Email" | "SMS" | "Push" | "In-App" | "Social" | "Stadium Screen";
+type CampaignStatus = "Ready" | "Scheduled" | "Live";
 interface Campaign {
   id: string;
   name: string;
-  status: string;
-  type: string;
-  target_audience: string;
-  budget_k: number;
-  spend_k: number;
-  revenue_generated_k: number;
-  roi_pct: number;
-  start_date: string;
-  end_date: string;
-  fixtures_targeted: string[];
-  channels: string[];
-  kpis: Record<string, unknown>;
+  type: CampaignType;
+  targetAudience: string;
+  mlModel: string;
+  confidence: number;
+  estimatedReach: number;
+  conversionRate: number;
+  revenueImpact: number;
+  creativePreview: string;
+  status: CampaignStatus;
 }
 
-interface Partner {
-  name: string;
-  type: string;
-  annual_value_m: number;
-  contract_end: string;
-  status: string;
-}
-
-interface PipelineItem {
-  prospect: string;
-  type: string;
-  est_value_m: number;
-  stage: string;
-  probability_pct: number;
-}
-
-const typeIcons: Record<string, typeof Megaphone> = {
-  Hospitality: Briefcase,
-  Membership: Users,
-  "Global Membership": Globe,
-  Merchandise: ShoppingBag,
-  Concessions: DollarSign,
-  Travel: Plane,
+/* ═══════════════════════════════════════════════════════════════════════════ */
+/*  STATIC DATA                                                               */
+/* ═══════════════════════════════════════════════════════════════════════════ */
+const TYPE_ICONS: Record<CampaignType, typeof Mail> = {
+  Email: Mail, SMS: MessageSquare, Push: Smartphone,
+  "In-App": Monitor, Social: Globe, "Stadium Screen": Tv,
+};
+const STATUS_STYLES: Record<CampaignStatus, string> = {
+  Ready: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+  Scheduled: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+  Live: "bg-arsenal-red/20 text-arsenal-red border-arsenal-red/40",
 };
 
-export default function Commercial() {
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [sponsorship, setSponsorship] = useState<Record<string, unknown> | null>(null);
-  const [loading, setLoading] = useState(true);
+const CAMPAIGNS: Campaign[] = [
+  { id: "c1", name: "Title Race Momentum — 'Believe'", type: "Email", targetAudience: "Lapsing Members", mlModel: "ChurnPredictor v3.2", confidence: 0.92, estimatedReach: 48500, conversionRate: 12.4, revenueImpact: 285000, creativePreview: "\"The Emirates is calling you back. 🏟️ Secure your seat for the title charge — exclusive member pricing inside.\"", status: "Ready" },
+  { id: "c2", name: "Chelsea Rivalry Pack — Limited Edition", type: "Push", targetAudience: "Platinum Tier", mlModel: "AffinityEngine v2.1", confidence: 0.88, estimatedReach: 12400, conversionRate: 18.7, revenueImpact: 420000, creativePreview: "\"Arsenal vs Chelsea. Dec 20. Rivalry merch drop — only 500 pieces. Platinum members get 2hr early access.\"", status: "Live" },
+  { id: "c3", name: "F&B Pre-Order — Match Day Boost", type: "In-App", targetAudience: "Season Ticket Holders", mlModel: "F&BOptimizer v1.4", confidence: 0.85, estimatedReach: 38200, conversionRate: 24.1, revenueImpact: 156000, creativePreview: "\"Skip the queue! Pre-order your half-time pint + pie combo and save 15%. Ready at your stand kiosk.\"", status: "Scheduled" },
+  { id: "c4", name: "Youth Academy Sponsorship", type: "Social", targetAudience: "New Supporters", mlModel: "AcquisitionNet v4.0", confidence: 0.79, estimatedReach: 220000, conversionRate: 3.2, revenueImpact: 92000, creativePreview: "\"Meet the future Gunners. Follow our Hale End stars and get exclusive behind-the-scenes content.\"", status: "Ready" },
+  { id: "c5", name: "Hospitality Upsell — Boxing Day", type: "Email", targetAudience: "Gold Tier", mlModel: "UpsellPredictor v2.8", confidence: 0.91, estimatedReach: 45800, conversionRate: 8.6, revenueImpact: 380000, creativePreview: "\"Upgrade your Boxing Day experience. Diamond Club packages from £399 — includes 3-course meal + champagne.\"", status: "Scheduled" },
+  { id: "c6", name: "Away Day Travel Bundle", type: "SMS", targetAudience: "Active Away Fans", mlModel: "TravelAffinity v1.2", confidence: 0.83, estimatedReach: 8900, conversionRate: 15.3, revenueImpact: 210000, creativePreview: "\"✈️ Chelsea away? Coach + match ticket + pub stop bundle for £89. Book now — 23 seats left.\"", status: "Ready" },
+  { id: "c7", name: "Win-Triggered Flash Sale", type: "Push", targetAudience: "All Supporters", mlModel: "MomentumEngine v3.0", confidence: 0.87, estimatedReach: 180000, conversionRate: 6.8, revenueImpact: 175000, creativePreview: "\"GUNNERS WIN! 🎉 Celebrate with 20% off all home kits for the next 2 hours. Victory deserves a kit.\"", status: "Ready" },
+  { id: "c8", name: "Lapsed Member Re-engagement", type: "Email", targetAudience: "At-Risk", mlModel: "ChurnPredictor v3.2", confidence: 0.94, estimatedReach: 15200, conversionRate: 9.8, revenueImpact: 340000, creativePreview: "\"We miss you at the Emirates. Come back with 30% off your first match — plus a free scarf.\"", status: "Live" },
+  { id: "c9", name: "Stadium Screen — Sponsor Activation", type: "Stadium Screen", targetAudience: "In-Stadium Fans", mlModel: "EngagementPredictor v2.5", confidence: 0.76, estimatedReach: 60000, conversionRate: 4.5, revenueImpact: 125000, creativePreview: "\"Half-time screen CTA: Scan QR for Adidas x Arsenal collab — exclusive colourway, stadium-only pricing.\"", status: "Scheduled" },
+  { id: "c10", name: "International Fanbase — Asia Push", type: "Social", targetAudience: "International Fans", mlModel: "GeoTargeting v1.8", confidence: 0.81, estimatedReach: 450000, conversionRate: 2.1, revenueImpact: 198000, creativePreview: "\"Arsenal is coming to you. Watch parties, local merch drops, and exclusive content for SE Asia Gooners.\"", status: "Ready" },
+];
 
-  useEffect(() => {
-    Promise.allSettled([
-      api.revenue.campaigns(),
-      api.revenue.sponsorship(),
-    ]).then(([c, s]) => {
-      if (c.status === "fulfilled") setCampaigns(c.value as unknown as Campaign[]);
-      if (s.status === "fulfilled") setSponsorship(s.value);
-      setLoading(false);
-    });
-  }, []);
+const MATCH_CAMPAIGNS = [
+  { name: "Chelsea Rivalry Merch Collection", desc: "Limited-edition London derby capsule — scarves, pins, retro tees featuring iconic Arsenal vs Chelsea moments.", revenue: "£320K", channel: "Email + Push + In-App", icon: ShoppingBag },
+  { name: "Hospitality Premium Upsell", desc: "Diamond Club & Woolwich packages with exclusive pre-match Q&A with legends. Dynamic pricing +20% for rivalry premium.", revenue: "£480K", channel: "Email + SMS", icon: Trophy },
+  { name: "Away Fan Travel Packages", desc: "Official coach + match ticket bundles for Chelsea fans. Cross-promoted via partnership channels.", revenue: "£95K", channel: "Partner API", icon: Plane },
+  { name: "In-App Match Day Experience", desc: "Live prediction game, AR seat upgrade offers, half-time challenges. Gamified engagement for 60K in-stadium.", revenue: "£145K", channel: "In-App + Stadium Screen", icon: Zap },
+];
 
-  const partners = (sponsorship?.partners ?? []) as unknown as Partner[];
-  const pipeline = (sponsorship?.pipeline ?? []) as unknown as PipelineItem[];
-  const totalSponsorship = Number(sponsorship?.total_sponsorship_m ?? 0);
-  const yoyGrowth = Number(sponsorship?.yoy_growth_pct ?? 0);
+const AUDIENCE_SEGMENTS = [
+  { name: "Season Ticket", value: 38200, color: "#EF0107" },
+  { name: "Platinum", value: 12400, color: "#C5A55A" },
+  { name: "Gold", value: 45800, color: "#9C824A" },
+  { name: "Silver", value: 78200, color: "#A0A0A0" },
+  { name: "Digital Only", value: 28000, color: "#3B82F6" },
+  { name: "Lapsed/At-Risk", value: 15200, color: "#F59E0B" },
+];
 
-  const activeCampaigns = campaigns.filter((c) => c.status === "active");
-  const plannedCampaigns = campaigns.filter((c) => c.status === "planned");
-  const totalBudget = campaigns.reduce((s, c) => s + c.budget_k, 0);
-  const totalRevenue = campaigns.reduce((s, c) => s + c.revenue_generated_k, 0);
-  const avgROI = activeCampaigns.length > 0
-    ? activeCampaigns.reduce((s, c) => s + c.roi_pct, 0) / activeCampaigns.length
-    : 0;
+const TIER_BREAKDOWN = [
+  { name: "VIP/Hospitality", value: 4200, color: "#C5A55A" },
+  { name: "Premium", value: 18600, color: "#9C824A" },
+  { name: "Standard", value: 125000, color: "#EF0107" },
+  { name: "Free/Digital", value: 70000, color: "#6366F1" },
+];
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin w-8 h-8 border-2 border-arsenal-red border-t-transparent rounded-full" />
-      </div>
-    );
-  }
+const PAST_CAMPAIGNS = [
+  { name: "Wolves Home Push", openRate: 42, conversion: 8.2, revenue: 185 },
+  { name: "NLD Hospitality", openRate: 56, conversion: 14.5, revenue: 420 },
+  { name: "Kit Launch Email", openRate: 48, conversion: 11.3, revenue: 310 },
+  { name: "Season Renewal", openRate: 61, conversion: 22.8, revenue: 890 },
+  { name: "Boxing Day Bundle", openRate: 38, conversion: 6.1, revenue: 145 },
+];
+
+/* ═══════════════════════════════════════════════════════════════════════════ */
+/*  COMPONENT                                                                 */
+/* ═══════════════════════════════════════════════════════════════════════════ */
+export default function CommercialCampaigns() {
+  const [activatedIds, setActivatedIds] = useState<Set<string>>(new Set());
+
+  const activate = (id: string) => setActivatedIds((prev) => new Set(prev).add(id));
+
+  const totalReach = CAMPAIGNS.reduce((s, c) => s + c.estimatedReach, 0);
+  const avgConversion = CAMPAIGNS.reduce((s, c) => s + c.conversionRate, 0) / CAMPAIGNS.length;
+  const totalRevenue = CAMPAIGNS.reduce((s, c) => s + c.revenueImpact, 0);
+  const liveCt = CAMPAIGNS.filter((c) => c.status === "Live").length;
 
   return (
-    <div className="space-y-8">
-      <div className="border-l-4 border-arsenal-gold pl-4">
-        <h1 className="text-3xl font-display tracking-widest text-white uppercase">
-          Commercial & Campaigns
-        </h1>
-        <p className="text-white/60 mt-1">
-          Active campaigns, sponsorship portfolio, and commercial revenue intelligence.
-        </p>
-      </div>
+    <motion.div className="space-y-8" initial="hidden" animate="visible" variants={stagger}>
+      {/* Header */}
+      <motion.div variants={fadeUp} className="border-l-4 border-arsenal-gold pl-5">
+        <div className="flex items-center gap-3">
+          <Megaphone className="w-8 h-8 text-arsenal-red" />
+          <div>
+            <h1 className="text-3xl font-display tracking-widest text-white uppercase">
+              Commercial & Campaigns
+            </h1>
+            <p className="text-white/60 mt-1">
+              AI-powered campaign recommendations · Next match: <span className="text-arsenal-gold font-semibold">Arsenal vs Chelsea — Dec 20</span>
+            </p>
+          </div>
+        </div>
+      </motion.div>
 
-      {/* KPI Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {/* KPI Strip */}
+      <motion.div variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Sponsorship Revenue", value: `£${totalSponsorship}M`, sub: `+${yoyGrowth}% YoY`, color: "text-arsenal-gold" },
-          { label: "Campaign Revenue", value: `£${(totalRevenue / 1000).toFixed(1)}M`, sub: `${activeCampaigns.length} active`, color: "text-emerald-400" },
-          { label: "Total Budget", value: `£${totalBudget}k`, sub: `${((campaigns.reduce((s, c) => s + c.spend_k, 0) / totalBudget) * 100).toFixed(0)}% spent`, color: "text-white" },
-          { label: "Avg Campaign ROI", value: `${avgROI.toFixed(0)}%`, sub: "Active campaigns", color: "text-emerald-400" },
+          { label: "Total Campaign Reach", value: `${(totalReach / 1000).toFixed(0)}K`, sub: `${CAMPAIGNS.length} campaigns`, icon: Users, color: "text-blue-400" },
+          { label: "Avg Conversion Rate", value: `${avgConversion.toFixed(1)}%`, sub: "ML-optimized", icon: Target, color: "text-emerald-400" },
+          { label: "Projected Revenue Impact", value: `£${(totalRevenue / 1000000).toFixed(2)}M`, sub: "All campaigns combined", icon: TrendingUp, color: "text-arsenal-gold" },
+          { label: "Live Campaigns", value: String(liveCt), sub: `${CAMPAIGNS.filter((c) => c.status === "Scheduled").length} scheduled`, icon: Zap, color: "text-arsenal-red" },
         ].map((kpi) => (
-          <motion.div
-            key={kpi.label}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-4 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-xl"
-          >
-            <p className="text-xs text-white/50">{kpi.label}</p>
-            <p className={`text-2xl font-bold mt-1 ${kpi.color}`}>{kpi.value}</p>
-            <p className="text-xs text-white/40 mt-0.5">{kpi.sub}</p>
-          </motion.div>
+          <div key={kpi.label} className={`${GLASS_SM} relative overflow-hidden p-4 ${GLASS_HOVER}`}>
+            <div className={GOLD_LINE} />
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-white/50 uppercase tracking-wider">{kpi.label}</p>
+              <kpi.icon className={`w-4 h-4 ${kpi.color} opacity-60`} />
+            </div>
+            <p className={`text-2xl font-bold mt-2 ${kpi.color}`}>{kpi.value}</p>
+            <p className="text-xs text-white/40 mt-1">{kpi.sub}</p>
+          </div>
         ))}
-      </div>
+      </motion.div>
 
-      {/* Active Campaigns */}
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-xl p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Megaphone className="w-5 h-5 text-arsenal-red" />
-          <h2 className="text-lg font-semibold text-white">Active Campaigns</h2>
-          <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
-            {activeCampaigns.length} running
+      {/* ── Next Match Campaign Brief ─────────────────────────────────── */}
+      <motion.div variants={fadeUp} className={`${GLASS} relative overflow-hidden p-6`}>
+        <div className={GLOW_LINE} />
+        <div className="flex items-center gap-3 mb-5">
+          <div className="p-2.5 rounded-xl bg-arsenal-red/15 border border-arsenal-red/25">
+            <Trophy className="w-5 h-5 text-arsenal-red" />
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold text-white">Arsenal vs Chelsea — Match Campaign Brief</h2>
+            <p className="text-sm text-white/50">Dec 20, 2026 · Emirates Stadium · Premier League · London Derby</p>
+          </div>
+          <span className="ml-auto px-3 py-1 rounded-full text-xs font-semibold bg-arsenal-red/20 text-arsenal-red border border-arsenal-red/30">
+            HIGH PRIORITY
           </span>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {activeCampaigns.map((camp, i) => {
-            const Icon = typeIcons[camp.type] || Target;
-            const spendPct = camp.budget_k > 0 ? (camp.spend_k / camp.budget_k) * 100 : 0;
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          {MATCH_CAMPAIGNS.map((mc, idx) => (
+            <motion.div
+              key={mc.name}
+              variants={fadeUp}
+              className={`${GLASS_SM} relative overflow-hidden p-4 ${GLASS_HOVER} group`}
+            >
+              <div className={GOLD_LINE} />
+              <div className="flex items-center gap-2 mb-3">
+                <div className="p-1.5 rounded-lg bg-arsenal-gold/10 border border-arsenal-gold/20">
+                  <mc.icon className="w-4 h-4 text-arsenal-gold" />
+                </div>
+                <span className="text-xs text-white/40">Campaign {idx + 1}</span>
+              </div>
+              <h3 className="text-sm font-semibold text-white leading-snug">{mc.name}</h3>
+              <p className="text-xs text-white/50 mt-2 line-clamp-3">{mc.desc}</p>
+              <div className="mt-3 flex items-center justify-between">
+                <span className="text-sm font-bold text-emerald-400">{mc.revenue}</span>
+                <span className="text-[10px] text-white/40">{mc.channel}</span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* ── Campaign Recommendations Grid ─────────────────────────────── */}
+      <motion.div variants={fadeUp}>
+        <div className="flex items-center gap-2 mb-4">
+          <Sparkles className="w-5 h-5 text-arsenal-gold" />
+          <h2 className="text-lg font-semibold text-white">AI Campaign Recommendations</h2>
+          <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] bg-arsenal-gold/10 text-arsenal-gold border border-arsenal-gold/20">
+            ML-GENERATED
+          </span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {CAMPAIGNS.map((camp) => {
+            const Icon = TYPE_ICONS[camp.type];
+            const isActivated = activatedIds.has(camp.id);
             return (
               <motion.div
                 key={camp.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-                className="p-4 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] transition"
+                variants={fadeUp}
+                className={`${GLASS_SM} relative overflow-hidden p-5 ${GLASS_HOVER} group`}
               >
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-arsenal-red/10 border border-arsenal-red/20">
-                    <Icon className="w-4 h-4 text-arsenal-red" />
+                <div className={GLOW_LINE} />
+                {/* Header */}
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/10">
+                      <Icon className="w-4 h-4 text-white/70" />
+                    </div>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${STATUS_STYLES[camp.status]}`}>
+                      {camp.status === "Live" && <span className="inline-block w-1.5 h-1.5 rounded-full bg-arsenal-red mr-1 animate-pulse" />}
+                      {camp.status}
+                    </span>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-white font-medium text-sm truncate">{camp.name}</h3>
-                      <span className="text-emerald-400 text-xs font-bold whitespace-nowrap">ROI {camp.roi_pct}%</span>
-                    </div>
-                    <p className="text-xs text-white/40 mt-0.5">{camp.type} · {camp.target_audience}</p>
-                    
-                    {/* Revenue & Budget Bar */}
-                    <div className="mt-3 space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-white/50">Budget: £{camp.spend_k}k / £{camp.budget_k}k</span>
-                        <span className="text-white/50">{spendPct.toFixed(0)}%</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
-                        <div className="h-full bg-arsenal-red/60 rounded-full transition-all" style={{ width: `${spendPct}%` }} />
-                      </div>
-                      <div className="flex justify-between text-xs">
-                        <span className="text-emerald-400">Revenue: £{(camp.revenue_generated_k / 1000).toFixed(1)}M</span>
-                      </div>
-                    </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-white/5 text-white/40 border border-white/10">
+                    {camp.type}
+                  </span>
+                </div>
 
-                    {/* KPIs */}
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {Object.entries(camp.kpis).map(([k, v]) => (
-                        <span key={k} className="text-[10px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-white/60">
-                          {k.replace(/_/g, " ")}: <strong className="text-white/80">{String(v)}</strong>
-                        </span>
-                      ))}
-                    </div>
+                {/* Name & Audience */}
+                <h3 className="text-sm font-semibold text-white leading-snug">{camp.name}</h3>
+                <p className="text-xs text-arsenal-gold/80 mt-1 flex items-center gap-1">
+                  <Users className="w-3 h-3" /> {camp.targetAudience}
+                </p>
 
-                    {/* Channels */}
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {camp.channels.map((ch) => (
-                        <span key={ch} className="text-[9px] px-1.5 py-0.5 rounded bg-arsenal-gold/5 border border-arsenal-gold/20 text-arsenal-gold/80">
-                          {ch}
-                        </span>
-                      ))}
-                    </div>
+                {/* ML Model */}
+                <div className="mt-3 flex items-center gap-2">
+                  <ShieldCheck className="w-3 h-3 text-blue-400" />
+                  <span className="text-[10px] text-white/50">{camp.mlModel}</span>
+                  <div className="flex-1 h-1 rounded-full bg-white/5 overflow-hidden">
+                    <div className="h-full rounded-full bg-blue-400/60" style={{ width: `${camp.confidence * 100}%` }} />
+                  </div>
+                  <span className="text-[10px] text-blue-400 font-semibold">{(camp.confidence * 100).toFixed(0)}%</span>
+                </div>
+
+                {/* Creative Preview */}
+                <div className="mt-3 p-2.5 rounded-lg bg-white/[0.03] border border-white/5">
+                  <p className="text-[11px] text-white/60 italic line-clamp-2">{camp.creativePreview}</p>
+                </div>
+
+                {/* Metrics */}
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <div>
+                    <p className="text-[9px] text-white/40 uppercase">Reach</p>
+                    <p className="text-xs font-semibold text-white">{(camp.estimatedReach / 1000).toFixed(1)}K</p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] text-white/40 uppercase">Conv. Rate</p>
+                    <p className="text-xs font-semibold text-emerald-400">{camp.conversionRate}%</p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] text-white/40 uppercase">Revenue</p>
+                    <p className="text-xs font-semibold text-arsenal-gold">£{(camp.revenueImpact / 1000).toFixed(0)}K</p>
                   </div>
                 </div>
+
+                {/* Activate Button */}
+                <button
+                  onClick={() => activate(camp.id)}
+                  disabled={isActivated}
+                  className={`mt-4 w-full py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
+                    isActivated
+                      ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 cursor-default"
+                      : "bg-arsenal-red/20 text-white border border-arsenal-red/30 hover:bg-arsenal-red/40 hover:border-arsenal-red/50"
+                  }`}
+                >
+                  {isActivated ? (
+                    <><CheckCircle2 className="w-3.5 h-3.5" /> Activated</>
+                  ) : camp.status === "Live" ? (
+                    <><Play className="w-3.5 h-3.5" /> Campaign Live</>
+                  ) : (
+                    <><Send className="w-3.5 h-3.5" /> Activate Campaign</>
+                  )}
+                </button>
               </motion.div>
             );
           })}
         </div>
-      </div>
+      </motion.div>
 
-      {/* Planned Campaigns */}
-      {plannedCampaigns.length > 0 && (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-xl p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Clock className="w-5 h-5 text-amber-400" />
-            <h2 className="text-lg font-semibold text-white">Planned Campaigns</h2>
-            <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400">
-              {plannedCampaigns.length} upcoming
-            </span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {plannedCampaigns.map((camp) => {
-              const Icon = typeIcons[camp.type] || Target;
-              return (
-                <div key={camp.id} className="p-3 rounded-xl border border-white/5 bg-white/[0.02] flex items-start gap-3">
-                  <div className="p-1.5 rounded bg-amber-500/10">
-                    <Icon className="w-3.5 h-3.5 text-amber-400" />
-                  </div>
-                  <div>
-                    <p className="text-white text-sm font-medium">{camp.name}</p>
-                    <p className="text-xs text-white/40">{camp.type} · Starts {camp.start_date}</p>
-                    <p className="text-xs text-white/50 mt-1">{camp.target_audience}</p>
-                    <div className="flex flex-wrap gap-1 mt-1.5">
-                      {camp.channels.map((ch) => (
-                        <span key={ch} className="text-[9px] px-1.5 py-0.5 rounded bg-white/5 text-white/40">{ch}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <span className="ml-auto text-xs text-white/30">£{camp.budget_k}k</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Sponsorship Portfolio */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-xl p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Briefcase className="w-5 h-5 text-arsenal-gold" />
-            <h2 className="text-lg font-semibold text-white">Sponsorship Portfolio</h2>
-            <span className="ml-auto text-sm text-arsenal-gold font-bold">£{totalSponsorship}M</span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-white/50 border-b border-white/10">
-                  <th className="pb-2 pr-3">Partner</th>
-                  <th className="pb-2 pr-3">Type</th>
-                  <th className="pb-2 pr-3">Annual Value</th>
-                  <th className="pb-2 pr-3">Expires</th>
-                  <th className="pb-2">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {partners.map((p) => (
-                  <tr key={p.name} className="border-t border-white/5">
-                    <td className="py-2.5 pr-3 text-white font-medium">{p.name}</td>
-                    <td className="py-2.5 pr-3 text-white/60">{p.type}</td>
-                    <td className="py-2.5 pr-3 text-white font-semibold">£{p.annual_value_m}M</td>
-                    <td className="py-2.5 pr-3 text-white/50">{p.contract_end}</td>
-                    <td className="py-2.5">
-                      <span className={`text-xs px-2 py-0.5 rounded-full ${
-                        p.status === "active" ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30" :
-                        p.status === "renewal_pending" ? "bg-amber-500/10 text-amber-400 border border-amber-500/30" :
-                        "bg-white/5 text-white/40 border border-white/10"
-                      }`}>
-                        {p.status === "active" ? "Active" : p.status === "renewal_pending" ? "Renewal Pending" : p.status}
-                      </span>
-                    </td>
-                  </tr>
+      {/* ── Audience Insights + Campaign Performance ──────────────────── */}
+      <motion.div variants={fadeUp} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Audience Segments Pie */}
+        <div className={`${GLASS} relative overflow-hidden p-6`}>
+          <div className={GOLD_LINE} />
+          <h2 className="text-base font-semibold text-white mb-1">Audience Segments</h2>
+          <p className="text-xs text-white/40 mb-4">Supporter base by membership type</p>
+          <ResponsiveContainer width="100%" height={220}>
+            <PieChart>
+              <Pie
+                data={AUDIENCE_SEGMENTS}
+                cx="50%" cy="50%"
+                outerRadius={85} innerRadius={50}
+                dataKey="value" paddingAngle={2}
+                stroke="none"
+              >
+                {AUDIENCE_SEGMENTS.map((s, i) => (
+                  <Cell key={i} fill={s.color} />
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Pipeline */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-xl p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-5 h-5 text-blue-400" />
-            <h2 className="text-lg font-semibold text-white">Pipeline</h2>
-          </div>
-          <div className="space-y-3">
-            {pipeline.map((item) => (
-              <div key={item.prospect} className="p-3 rounded-lg bg-white/[0.03] border border-white/5">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="text-white font-medium text-sm">{item.prospect}</p>
-                    <p className="text-xs text-white/40">{item.type}</p>
-                  </div>
-                  <span className="text-blue-400 font-bold text-sm">£{item.est_value_m}M</span>
-                </div>
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="flex-1 h-1.5 rounded-full bg-white/5 overflow-hidden">
-                    <div
-                      className="h-full bg-blue-500/60 rounded-full"
-                      style={{ width: `${item.probability_pct}%` }}
-                    />
-                  </div>
-                  <span className="text-[10px] text-white/40">{item.probability_pct}%</span>
-                </div>
-                <p className="text-[10px] text-white/30 mt-1">{item.stage}</p>
+              </Pie>
+              <Tooltip
+                contentStyle={{ background: "rgba(10,10,30,0.95)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 12 }}
+                formatter={(v: number) => [`${(v / 1000).toFixed(1)}K`, "Members"]}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="grid grid-cols-2 gap-2 mt-2">
+            {AUDIENCE_SEGMENTS.map((s) => (
+              <div key={s.name} className="flex items-center gap-2 text-xs">
+                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.color }} />
+                <span className="text-white/60">{s.name}</span>
+                <span className="ml-auto text-white/80 font-medium">{(s.value / 1000).toFixed(1)}K</span>
               </div>
             ))}
           </div>
-          <div className="mt-4 p-3 rounded-lg bg-blue-500/5 border border-blue-500/20">
-            <p className="text-xs text-blue-400 font-medium">Pipeline Total</p>
-            <p className="text-lg font-bold text-white">£{pipeline.reduce((s, p) => s + p.est_value_m, 0)}M</p>
-            <p className="text-[10px] text-white/40">Weighted: £{pipeline.reduce((s, p) => s + p.est_value_m * p.probability_pct / 100, 0).toFixed(1)}M</p>
+        </div>
+
+        {/* Tier Breakdown Pie */}
+        <div className={`${GLASS} relative overflow-hidden p-6`}>
+          <div className={GOLD_LINE} />
+          <h2 className="text-base font-semibold text-white mb-1">Revenue Tier</h2>
+          <p className="text-xs text-white/40 mb-4">Supporters by commercial value tier</p>
+          <ResponsiveContainer width="100%" height={220}>
+            <PieChart>
+              <Pie
+                data={TIER_BREAKDOWN}
+                cx="50%" cy="50%"
+                outerRadius={85} innerRadius={50}
+                dataKey="value" paddingAngle={2}
+                stroke="none"
+              >
+                {TIER_BREAKDOWN.map((s, i) => (
+                  <Cell key={i} fill={s.color} />
+                ))}
+              </Pie>
+              <Tooltip
+                contentStyle={{ background: "rgba(10,10,30,0.95)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 12 }}
+                formatter={(v: number) => [`${(v / 1000).toFixed(1)}K`, "Supporters"]}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="grid grid-cols-2 gap-2 mt-2">
+            {TIER_BREAKDOWN.map((s) => (
+              <div key={s.name} className="flex items-center gap-2 text-xs">
+                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.color }} />
+                <span className="text-white/60">{s.name}</span>
+                <span className="ml-auto text-white/80 font-medium">{(s.value / 1000).toFixed(1)}K</span>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
 
-      {/* Performance Metrics */}
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-xl p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <BarChart3 className="w-5 h-5 text-arsenal-red" />
-          <h2 className="text-lg font-semibold text-white">Revenue Streams Breakdown</h2>
+        {/* Campaign Performance History */}
+        <div className={`${GLASS} relative overflow-hidden p-6`}>
+          <div className={GLOW_LINE} />
+          <div className="flex items-center gap-2 mb-1">
+            <BarChart3 className="w-4 h-4 text-arsenal-red" />
+            <h2 className="text-base font-semibold text-white">Past Campaign Performance</h2>
+          </div>
+          <p className="text-xs text-white/40 mb-4">Last 5 campaigns — open rate, conversion & revenue</p>
+          <ResponsiveContainer width="100%" height={200}>
+            <BarChart data={PAST_CAMPAIGNS} barGap={4}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+              <XAxis dataKey="name" tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 9 }} tickLine={false} axisLine={false} />
+              <YAxis tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }} tickLine={false} axisLine={false} />
+              <Tooltip
+                contentStyle={{ background: "rgba(10,10,30,0.95)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 12 }}
+              />
+              <Bar dataKey="openRate" name="Open %" fill="#3B82F6" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="conversion" name="Conv %" fill="#10B981" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="revenue" name="Revenue £K" fill="#C5A55A" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+          <div className="flex items-center justify-between mt-3 text-[10px] text-white/40">
+            <span className="flex items-center gap-1"><div className="w-2 h-2 rounded bg-blue-500" /> Open Rate</span>
+            <span className="flex items-center gap-1"><div className="w-2 h-2 rounded bg-emerald-500" /> Conversion</span>
+            <span className="flex items-center gap-1"><div className="w-2 h-2 rounded bg-arsenal-gold" /> Revenue £K</span>
+          </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      </motion.div>
+
+      {/* ── Campaign Calendar Strip ───────────────────────────────────── */}
+      <motion.div variants={fadeUp} className={`${GLASS} relative overflow-hidden p-6`}>
+        <div className={GOLD_LINE} />
+        <div className="flex items-center gap-2 mb-4">
+          <Calendar className="w-5 h-5 text-arsenal-gold" />
+          <h2 className="text-lg font-semibold text-white">Campaign Activation Timeline</h2>
+        </div>
+        <div className="flex gap-3 overflow-x-auto pb-2">
           {[
-            { label: "Matchday", value: "£145M", pct: 28, color: "bg-arsenal-red/60" },
-            { label: "Broadcasting", value: "£210M", pct: 40, color: "bg-blue-500/60" },
-            { label: "Commercial", value: "£185M", pct: 35, color: "bg-arsenal-gold/60" },
-            { label: "Player Trading", value: "£42M", pct: 8, color: "bg-emerald-500/60" },
-          ].map((stream) => (
-            <div key={stream.label} className="p-4 rounded-xl bg-white/[0.03] border border-white/5">
-              <p className="text-xs text-white/50">{stream.label}</p>
-              <p className="text-xl font-bold text-white mt-1">{stream.value}</p>
-              <div className="mt-2 h-1.5 rounded-full bg-white/5 overflow-hidden">
-                <div className={`h-full rounded-full ${stream.color}`} style={{ width: `${stream.pct * 2.5}%` }} />
-              </div>
-              <p className="text-[10px] text-white/30 mt-1">{stream.pct}% of total</p>
+            { date: "Dec 14", label: "Lapsed Re-engage", status: "Live" as CampaignStatus },
+            { date: "Dec 16", label: "Chelsea Rivalry Pack", status: "Live" as CampaignStatus },
+            { date: "Dec 18", label: "F&B Pre-Order", status: "Scheduled" as CampaignStatus },
+            { date: "Dec 19", label: "Stadium Screen Setup", status: "Scheduled" as CampaignStatus },
+            { date: "Dec 20", label: "Match Day Activation", status: "Ready" as CampaignStatus },
+            { date: "Dec 22", label: "Post-Match Flash Sale", status: "Ready" as CampaignStatus },
+            { date: "Dec 25", label: "Boxing Day Hospitality", status: "Scheduled" as CampaignStatus },
+            { date: "Dec 28", label: "Asia Push Campaign", status: "Ready" as CampaignStatus },
+          ].map((item, i) => (
+            <div key={i} className={`flex-shrink-0 w-36 p-3 rounded-xl border ${
+              item.status === "Live" ? "border-arsenal-red/30 bg-arsenal-red/5" :
+              item.status === "Scheduled" ? "border-amber-500/20 bg-amber-500/5" :
+              "border-white/10 bg-white/[0.03]"
+            }`}>
+              <p className="text-[10px] text-white/40 uppercase">{item.date}</p>
+              <p className="text-xs font-medium text-white mt-1">{item.label}</p>
+              <span className={`mt-2 inline-block text-[9px] px-1.5 py-0.5 rounded-full border font-medium ${STATUS_STYLES[item.status]}`}>
+                {item.status}
+              </span>
             </div>
           ))}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
