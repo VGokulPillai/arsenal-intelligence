@@ -32,6 +32,8 @@ interface Supporter {
   unresolved_cases: number;
   risk_score: number;
   segment: string;
+  fan_group?: string;
+  stand?: string;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
@@ -66,12 +68,12 @@ const TIER_META: Record<string, { color: string; bg: string }> = {
 };
 
 const STAND_GROUPS = [
-  { name: "North Bank Loyal", stand: "North Bank", icon: "🏟️", description: "Blocks 5-12 · The vocal heart of Emirates", color: "#EF0107" },
-  { name: "East Stand Family", stand: "East Stand", icon: "👨‍👩‍👧‍👦", description: "Blocks 13-20 · Family and junior supporters", color: "#3B82F6" },
-  { name: "Clock End Ultras", stand: "Clock End", icon: "⚡", description: "Blocks 21-28 · Die-hard match-goers", color: "#F59E0B" },
-  { name: "West Stand Corporate", stand: "West Stand", icon: "💎", description: "Blocks 1-4, 29-32 · Premium & hospitality", color: "#C5A55A" },
-  { name: "Club Level Members", stand: "Club Level", icon: "🎩", description: "B41-B84 · Exclusive club-level experience", color: "#B84060" },
-  { name: "Global Gunners", stand: "Digital", icon: "🌍", description: "International digital members worldwide", color: "#8B5CF6" },
+  { name: "North Bank Loyal", icon: "🏟️", description: "Blocks 5-12 · The vocal heart of Emirates", color: "#EF0107" },
+  { name: "East Stand Family", icon: "👨‍👩‍👧‍👦", description: "Blocks 13-20 · Family and junior supporters", color: "#3B82F6" },
+  { name: "Clock End Ultras", icon: "⚡", description: "Blocks 21-28 · Die-hard match-goers", color: "#F59E0B" },
+  { name: "West Stand Corporate", icon: "💎", description: "Blocks 1-4, 29-32 · Premium & hospitality", color: "#C5A55A" },
+  { name: "Club Level Members", icon: "🎩", description: "B41-B84 · Exclusive club-level experience", color: "#B84060" },
+  { name: "Global Gunners", icon: "🌍", description: "International digital members worldwide", color: "#8B5CF6" },
 ];
 
 const fadeUp = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } };
@@ -92,6 +94,7 @@ export default function SupporterHub() {
   const [search, setSearch] = useState("");
   const [segmentFilter, setSegmentFilter] = useState<string | null>(null);
   const [tierFilter, setTierFilter] = useState<string | null>(null);
+  const [groupFilter, setGroupFilter] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"risk" | "spend" | "name" | "tenure">("risk");
 
   useEffect(() => {
@@ -122,6 +125,7 @@ export default function SupporterHub() {
     }
     if (segmentFilter) list = list.filter(s => s.segment === segmentFilter);
     if (tierFilter) list = list.filter(s => s.membership_tier === tierFilter);
+    if (groupFilter) list = list.filter(s => s.fan_group === groupFilter);
     list.sort((a, b) => {
       if (sortBy === "risk") return b.risk_score - a.risk_score;
       if (sortBy === "spend") return b.lifetime_spend - a.lifetime_spend;
@@ -129,7 +133,7 @@ export default function SupporterHub() {
       return a.name.localeCompare(b.name);
     });
     return list;
-  }, [supporters, search, segmentFilter, tierFilter, sortBy]);
+  }, [supporters, search, segmentFilter, tierFilter, groupFilter, sortBy]);
 
   const segmentCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -248,18 +252,30 @@ export default function SupporterHub() {
             <UsersRound className="w-3.5 h-3.5 text-arsenal-gold" /> Fan Groups — Emirates Stadium
           </div>
           <div className="grid grid-cols-2 gap-2">
-            {STAND_GROUPS.map((g) => (
-              <div key={g.name} className={`p-3 rounded-xl bg-white/[0.03] border border-white/[0.05] ${GLASS_HOVER} cursor-pointer group`}>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-lg">{g.icon}</span>
-                  <span className="text-[11px] font-semibold text-white">{g.name}</span>
+            {STAND_GROUPS.map((g) => {
+              const count = supporters.filter(s => s.fan_group === g.name).length;
+              const isActive = groupFilter === g.name;
+              const avgRiskGroup = count > 0 ? Math.round(supporters.filter(s => s.fan_group === g.name).reduce((a, s) => a + s.risk_score, 0) / count) : 0;
+              return (
+                <div key={g.name}
+                  className={`p-3 rounded-xl bg-white/[0.03] border border-white/[0.05] ${GLASS_HOVER} cursor-pointer group`}
+                  style={isActive ? { outline: `2px solid ${g.color}`, background: "rgba(255,255,255,0.06)" } : {}}
+                  onClick={() => setGroupFilter(isActive ? null : g.name)}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-lg">{g.icon}</span>
+                    <span className="text-[11px] font-semibold text-white flex-1">{g.name}</span>
+                    <span className="text-sm font-mono font-bold" style={{ color: g.color }}>{count}</span>
+                  </div>
+                  <p className="text-[8px] text-white/25 leading-relaxed">{g.description}</p>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <div className="flex-1 h-0.5 rounded-full bg-white/5 overflow-hidden">
+                      <div className="h-full rounded-full" style={{ width: `${Math.min(count * 4, 100)}%`, background: g.color, opacity: 0.5 }} />
+                    </div>
+                    <span className="text-[7px] text-white/20">risk {avgRiskGroup}</span>
+                  </div>
                 </div>
-                <p className="text-[8px] text-white/25 leading-relaxed">{g.description}</p>
-                <div className="mt-1.5 h-0.5 rounded-full bg-white/5 overflow-hidden">
-                  <div className="h-full rounded-full" style={{ width: "60%", background: g.color, opacity: 0.5 }} />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </motion.div>
 
@@ -343,8 +359,8 @@ export default function SupporterHub() {
               </button>
             ))}
           </div>
-          {(segmentFilter || tierFilter) && (
-            <button onClick={() => { setSegmentFilter(null); setTierFilter(null); }}
+          {(segmentFilter || tierFilter || groupFilter) && (
+            <button onClick={() => { setSegmentFilter(null); setTierFilter(null); setGroupFilter(null); }}
               className="text-[9px] text-rose-400/60 hover:text-rose-400 flex items-center gap-1 transition-colors">
               Clear filters ✕
             </button>
@@ -402,8 +418,13 @@ export default function SupporterHub() {
                       style={{ color: segMeta?.color, background: `${segMeta?.color}10`, borderColor: `${segMeta?.color}25` }}>
                       {s.segment}
                     </span>
+                    {s.fan_group && (
+                      <span className="text-[7px] px-1.5 py-0.5 rounded-full bg-white/5 border border-white/8 text-white/30">
+                        {s.fan_group}
+                      </span>
+                    )}
                     <span className="text-[7px] px-1.5 py-0.5 rounded-full bg-white/5 border border-white/8 text-white/30">
-                      Since {s.member_since} · {tenure}yr
+                      {tenure}yr
                     </span>
                   </div>
 
@@ -466,7 +487,7 @@ export default function SupporterHub() {
         <div className="text-center py-16">
           <Eye className="w-8 h-8 text-white/10 mx-auto mb-3" />
           <p className="text-sm text-white/30">No supporters match the current filters</p>
-          <button onClick={() => { setSearch(""); setSegmentFilter(null); setTierFilter(null); }}
+          <button onClick={() => { setSearch(""); setSegmentFilter(null); setTierFilter(null); setGroupFilter(null); }}
             className="text-[11px] text-arsenal-gold mt-2 hover:underline">Clear all filters</button>
         </div>
       )}
