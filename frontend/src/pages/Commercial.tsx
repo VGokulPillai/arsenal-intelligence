@@ -60,11 +60,14 @@ const FEATURED_CAMPAIGN = {
   customerLakeUrl: "https://fevm-serverless-stable-1acr1x.cloud.databricks.com/customerlake?o=7474651167448568",
   campaignId: "CAMP_CHELSEA_RIVALRY",
   channels: { email: 208, push: 196, sms: 85, inApp: 11 },
+  audienceSize: 3534,
   audienceId: "AUD_CHELSEA_RIVALRY",
+  audienceView: "audiences.chelsea_rivalry_title_race",
   tables: {
     candidates: "arsenal_decisioning.campaign_candidates",
     promotions: "arsenal_gold.active_promotions",
-    audience: "arsenal_activation.audience_definitions",
+    audience: "audiences.chelsea_rivalry_title_race",
+    supporter360: "arsenal_gold.supporter_360",
   },
 };
 
@@ -226,15 +229,26 @@ export default function CommercialCampaigns() {
                 ))}
               </div>
 
-              {/* Unity Catalog Tables */}
-              <div className="bg-white/[0.02] rounded-xl p-3 border border-white/5">
-                <div className="flex items-center gap-1.5 mb-2">
-                  <Database className="w-3 h-3 text-arsenal-gold" />
-                  <span className="text-[10px] text-arsenal-gold/80 uppercase tracking-widest font-semibold">Unity Catalog Tables</span>
+              {/* Customer Lake Audience */}
+              <div className="bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-xl p-4 border border-blue-500/15">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-blue-500/15 border border-blue-500/25">
+                      <Database className="w-4 h-4 text-blue-400" />
+                    </div>
+                    <div>
+                      <span className="text-xs text-white font-semibold">Customer Lake Audience</span>
+                      <p className="text-[10px] text-white/40">{FEATURED_CAMPAIGN.audienceView}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xl font-bold text-blue-400">{FEATURED_CAMPAIGN.audienceSize.toLocaleString()}</p>
+                    <p className="text-[9px] text-white/40">qualified profiles</p>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {Object.entries(FEATURED_CAMPAIGN.tables).map(([key, table]) => (
-                    <span key={key} className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-[10px] text-white/60 font-mono">
+                    <span key={key} className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[9px] text-white/50 font-mono">
                       {table}
                     </span>
                   ))}
