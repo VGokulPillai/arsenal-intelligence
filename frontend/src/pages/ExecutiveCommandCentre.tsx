@@ -276,8 +276,6 @@ const STATIC_SUPPORTERS: SupporterData[] = SD.map(([id,name,tier,seg,stand,fg,ri
   email_consent: true, sms_consent: true,
 } as SupporterData));
 
-const STATIC_DOTS = computeSupporterDots(STATIC_SUPPORTERS);
-
 const FAN_GROUPS_STADIUM = [
   { name: "North Bank Loyal", icon: "🏟️", color: "#EF0107" },
   { name: "East Stand Family", icon: "👨‍👩‍👧‍👦", color: "#3B82F6" },
@@ -716,7 +714,7 @@ export default function ExecutiveCommandCentre() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [allSupporters, setAllSupporters] = useState<SupporterData[]>(STATIC_SUPPORTERS);
-  const [supporterDots] = useState<SupporterDot[]>(STATIC_DOTS);
+  const [supporterDots] = useState<SupporterDot[]>(() => computeSupporterDots(STATIC_SUPPORTERS));
   const [hoveredDot, setHoveredDot] = useState<SupporterDot | null>(null);
   const [selectedDot, setSelectedDot] = useState<SupporterDot | null>(null);
   const [selectedProfile, setSelectedProfile] = useState<SupporterProfile | null>(null);
